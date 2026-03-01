@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>Cepha.IdentityServer</RootNamespace>
+    <AssemblyName>Cepha.IdentityServer</AssemblyName>
+    
+    <!-- Package metadata -->
+    <PackageId>Cepha.IdentityServer</PackageId>
+    <Version>1.0.0</Version>
+    <Authors>Cepha</Authors>
+    <Description>Portable centralized identity server — JWT, OAuth2/OIDC, PassKeys, 2FA with Merkle Tree key management</Description>
+    <PackageTags>identity;oauth2;oidc;jwt;passkey;webauthn;2fa;merkle;pqc</PackageTags>
+    
+    <!-- Suppress PQC experimental warnings -->
+    <NoWarn>$(NoWarn);SYSLIB5006</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- JWT & Crypto -->
+    <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.15.0" />
+    <PackageReference Include="Microsoft.IdentityModel.Tokens" Version="8.15.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Cryptography.KeyDerivation" Version="10.0.1" />
+    
+    <!-- EF Core -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.1" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Identity infrastructure (UserManager, SignInManager, PasswordHasher) -->
+    <ProjectReference Include="..\..\WasmMvcRuntime.Data\WasmMvcRuntime.Identity\WasmMvcRuntime.Identity.csproj" />
+    
+    <!-- Merkle Tree + Vᵝε Consensus key management -->
+    <ProjectReference Include="..\EntityCrypt.EFCore\EntityCrypt.EFCore.csproj" />
+    
+    <!-- MVC abstractions (Controller, HttpGet, etc.) -->
+    <ProjectReference Include="..\..\WasmMvcRuntime.Data\WasmMvcRuntime.Abstractions\WasmMvcRuntime.Abstractions.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,19 @@
+<Solution>
+  <Project Path="Vᵝε/FierWaller/FierWaller.csproj" />
+  <Project Path="Vᵝε/Vᵝε.Contracts/Vᵝε.Contracts.csproj" />
+  <Project Path="Vᵝε/Vᵝε.pyproj" Type="888888a0-9f3d-457c-b088-3a5042f75d52" Id="4dffa875-b9cf-494f-8ced-fac807fccdca">
+    <Build Project="false" />
+  </Project>
+  <Project Path="WasmMvcRuntime.Data/Gateway.API/Gateway.API.csproj" />
+  <Project Path="WasmMvcRuntime.Data/Gateway.Shared/Gateway.Shared.csproj" />
+  <Project Path="WasmMvcRuntime.Data/VBackend/VBackend.csproj" Id="e7ed4895-985f-4d22-a65a-d92a21387d92" />
+  <Project Path="WasmMvcRuntime.Data/WasmMvcRuntime.Abstractions/WasmMvcRuntime.Abstractions.csproj" />
+  <Project Path="WasmMvcRuntime.Data/WasmMvcRuntime.Client/WasmMvcRuntime.Client.csproj" />
+  <Project Path="WasmMvcRuntime.Data/WasmMvcRuntime.Core/WasmMvcRuntime.Core.csproj" />
+  <Project Path="WasmMvcRuntime.Data/WasmMvcRuntime.Data/WasmMvcRuntime.Data.csproj" />
+  <Project Path="WasmMvcRuntime.Data/WasmMvcRuntime.Identity/WasmMvcRuntime.Identity.csproj" />
+  <Project Path="X:/source/repos/Matryoshka/Matryoshka.csproj" />
+  <Project Path="X:/source/repos/Matryoshka/samples/VisualStorage/VisualStorage.csproj" />
+  <Project Path="X:/source/repos/Matryoshka/src/EntityCrypt.EFCore/EntityCrypt.EFCore.csproj" />
+  <Project Path="src/Cepha.IdentityServer/Cepha.IdentityServer.csproj" />
+</Solution>
