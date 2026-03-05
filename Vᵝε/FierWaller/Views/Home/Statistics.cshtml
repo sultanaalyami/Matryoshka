@@ -1,0 +1,310 @@
+﻿@{
+    ViewData["Title"] = "الإحصائيات";
+    var statistics = ViewBag.Statistics as FierWaller.Models.TrafficStatistics ?? new FierWaller.Models.TrafficStatistics();
+}
+
+<div class="statistics-container">
+    <!-- Header -->
+    <div class="page-header mb-4">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <h1>
+                    <i class="bi bi-bar-chart me-2"></i>
+                    الإحصائيات
+                </h1>
+                <p class="text-muted mb-0">تحليل شامل لحركة المرور</p>
+            </div>
+            <div class="col-md-6 text-md-end">
+                <button class="btn btn-primary" id="btnRefreshStats">
+                    <i class="bi bi-arrow-clockwise me-1"></i> تحديث
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Overview Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="stat-card primary">
+                <div class="stat-icon">
+                    <i class="bi bi-globe"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 id="statTotalRequests">@statistics.TotalRequests</h3>
+                    <p>إجمالي الطلبات</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card success">
+                <div class="stat-icon">
+                    <i class="bi bi-check2-circle"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 id="statSuccessRequests">@statistics.SuccessfulRequests</h3>
+                    <p>ناجحة (@(statistics.TotalRequests > 0 ? (statistics.SuccessfulRequests * 100 / statistics.TotalRequests) : 0)%)</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card danger">
+                <div class="stat-icon">
+                    <i class="bi bi-x-circle"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 id="statFailedRequests">@statistics.FailedRequests</h3>
+                    <p>فاشلة (@(statistics.TotalRequests > 0 ? (statistics.FailedRequests * 100 / statistics.TotalRequests) : 0)%)</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card info">
+                <div class="stat-icon">
+                    <i class="bi bi-speedometer2"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 id="statAvgTime">@statistics.AverageResponseTime.ToString("F0") ms</h3>
+                    <p>متوسط الاستجابة</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Methods Distribution -->
+        <div class="col-lg-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-pie-chart me-2"></i>
+                        توزيع أنواع الطلبات
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="methodsChart"></canvas>
+                    </div>
+                    <div class="methods-legend mt-3">
+                        @foreach (var method in statistics.RequestsByMethod)
+                        {
+                            var percentage = statistics.TotalRequests > 0 ? (method.Value * 100.0 / statistics.TotalRequests) : 0;
+                            <div class="legend-item">
+                                <span class="legend-color method-@method.Key.ToLower()"></span>
+                                <span class="legend-label">@method.Key</span>
+                                <span class="legend-value">@method.Value (@percentage.ToString("F1")%)</span>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Status Codes Distribution -->
+        <div class="col-lg-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-bar-chart-line me-2"></i>
+                        توزيع رموز الحالة
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="statusChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Hosts -->
+    <div class="row">
+        <div class="col-12 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-server me-2"></i>
+                        أكثر المضيفين نشاطاً
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>المضيف</th>
+                                    <th>عدد الطلبات</th>
+                                    <th>النسبة</th>
+                                    <th>التقدم</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{ var rank = 1; }
+                                @foreach (var host in statistics.RequestsByHost.OrderByDescending(h => h.Value).Take(10))
+                                {
+                                    var percentage = statistics.TotalRequests > 0 ? (host.Value * 100.0 / statistics.TotalRequests) : 0;
+                                    <tr>
+                                        <td>@rank</td>
+                                        <td>
+                                            <i class="bi bi-globe2 me-2 text-primary"></i>
+                                            <strong>@host.Key</strong>
+                                        </td>
+                                        <td>@host.Value</td>
+                                        <td>@percentage.ToString("F1")%</td>
+                                        <td style="width: 30%;">
+                                            <div class="progress" style="height: 20px;">
+                                                <div class="progress-bar" role="progressbar" style="width: @percentage%;">
+                                                    @percentage.ToString("F1")%
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    rank++;
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Data Transfer -->
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-arrow-down-up me-2"></i>
+                        البيانات المنقولة
+                    </h5>
+                </div>
+                <div class="card-body text-center">
+                    <h2 class="display-4 text-primary" id="statTotalData">@FormatBytes(statistics.TotalDataTransferred)</h2>
+                    <p class="text-muted">إجمالي البيانات المنقولة</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-clock me-2"></i>
+                        ملخص الأداء
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="performance-metrics">
+                        <div class="metric">
+                            <span class="metric-label">أسرع طلب</span>
+                            <span class="metric-value text-success">-- ms</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">أبطأ طلب</span>
+                            <span class="metric-value text-danger">-- ms</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">المتوسط</span>
+                            <span class="metric-value text-primary">@statistics.AverageResponseTime.ToString("F0") ms</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@functions {
+    string FormatBytes(long bytes)
+    {
+        string[] sizes = { "B", "KB", "MB", "GB" };
+        int order = 0;
+        double size = bytes;
+        while (size >= 1024 && order < sizes.Length - 1)
+        {
+            order++;
+            size /= 1024;
+        }
+        return $"{size:0.##} {sizes[order]}";
+    }
+}
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Initialize charts with data from server
+        const methodsData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(statistics.RequestsByMethod));
+        const statusData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(statistics.RequestsByStatusCode));
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            // Methods Chart
+            const methodsCtx = document.getElementById('methodsChart');
+            if (methodsCtx && Object.keys(methodsData).length > 0) {
+                new Chart(methodsCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: Object.keys(methodsData),
+                        datasets: [{
+                            data: Object.values(methodsData),
+                            backgroundColor: [
+                                '#0d6efd', '#198754', '#ffc107', '#dc3545', '#0dcaf0', '#6c757d'
+                            ]
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Status Chart
+            const statusCtx = document.getElementById('statusChart');
+            if (statusCtx && Object.keys(statusData).length > 0) {
+                const statusColors = Object.keys(statusData).map(code => {
+                    if (code >= 200 && code < 300) return '#198754';
+                    if (code >= 300 && code < 400) return '#0dcaf0';
+                    if (code >= 400 && code < 500) return '#ffc107';
+                    return '#dc3545';
+                });
+                
+                new Chart(statusCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: Object.keys(statusData),
+                        datasets: [{
+                            label: 'عدد الطلبات',
+                            data: Object.values(statusData),
+                            backgroundColor: statusColors
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Refresh button
+            document.getElementById('btnRefreshStats')?.addEventListener('click', () => {
+                location.reload();
+            });
+        });
+    </script>
+}

@@ -1,0 +1,367 @@
+﻿@using Microsoft.AspNetCore.Components.Authorization
+@using WasmMvcRuntime.Client.Services
+@inject AuthenticationStateProvider AuthStateProvider
+@inject AccountApiService AccountApi
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+
+<div class="user-info-component">
+    <AuthorizeView Context="userAuth">
+        <Authorized>
+            <div class="user-menu">
+                <button class="user-button" @onclick="ToggleMenu">
+                    <div class="user-avatar">@GetUserInitial(userAuth.User.Identity?.Name)</div>
+                    <div class="user-details">
+                        <div class="user-name">@GetUserName(userAuth.User)</div>
+                        <div class="user-role">@GetPrimaryRole(userAuth.User)</div>
+                    </div>
+                    <span class="dropdown-arrow">▼</span>
+                </button>
+
+                @if (_showMenu)
+                {
+                    <div class="dropdown-menu">
+                        <div class="menu-header">
+                            <div class="menu-avatar">@GetUserInitial(userAuth.User.Identity?.Name)</div>
+                            <div class="menu-user-info">
+                                <div class="menu-username">@GetUserName(userAuth.User)</div>
+                                <div class="menu-email">@GetUserEmail(userAuth.User)</div>
+                            </div>
+                        </div>
+
+                        <div class="menu-divider"></div>
+
+                        <a href="/dashboard" class="menu-item">
+                            <span class="menu-icon">🏠</span>
+                            <span>لوحة التحكم</span>
+                        </a>
+
+                        <a href="/account/profile" class="menu-item">
+                            <span class="menu-icon">👤</span>
+                            <span>الملف الشخصي</span>
+                        </a>
+
+                        <a href="/account/change-password" class="menu-item">
+                            <span class="menu-icon">🔒</span>
+                            <span>تغيير كلمة المرور</span>
+                        </a>
+
+                        <AuthorizeView Roles="Admin" Context="adminAuth">
+                            <Authorized>
+                                <div class="menu-divider"></div>
+                                
+                                <div class="menu-section-title">إدارة النظام</div>
+                                
+                                <a href="/admin/users" class="menu-item admin">
+                                    <span class="menu-icon">👥</span>
+                                    <span>إدارة المستخدمين</span>
+                                </a>
+
+                                <a href="/admin/permissions" class="menu-item admin">
+                                    <span class="menu-icon">🔐</span>
+                                    <span>إدارة الصلاحيات</span>
+                                </a>
+                            </Authorized>
+                        </AuthorizeView>
+
+                        <div class="menu-divider"></div>
+
+                        <button class="menu-item logout" @onclick="HandleLogout">
+                            <span class="menu-icon">🚪</span>
+                            <span>تسجيل الخروج</span>
+                        </button>
+                    </div>
+                }
+            </div>
+        </Authorized>
+        <NotAuthorized>
+            <div class="auth-buttons">
+                <a href="/account/login" class="btn btn-outline">تسجيل الدخول</a>
+                <a href="/account/register" class="btn btn-primary">إنشاء حساب</a>
+            </div>
+        </NotAuthorized>
+    </AuthorizeView>
+</div>
+
+@code {
+    private bool _showMenu = false;
+
+    private void ToggleMenu()
+    {
+        _showMenu = !_showMenu;
+    }
+
+    private string GetUserInitial(string? userName)
+    {
+        if (string.IsNullOrEmpty(userName))
+            return "?";
+        
+        return userName.Substring(0, 1).ToUpper();
+    }
+
+    private string GetUserName(System.Security.Claims.ClaimsPrincipal user)
+    {
+        var name = user.FindFirst("FullName")?.Value;
+        if (!string.IsNullOrEmpty(name))
+            return name;
+
+        return user.Identity?.Name ?? "مستخدم";
+    }
+
+    private string GetUserEmail(System.Security.Claims.ClaimsPrincipal user)
+    {
+        return user.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value ?? "";
+    }
+
+    private string GetPrimaryRole(System.Security.Claims.ClaimsPrincipal user)
+    {
+        var roles = user.FindAll(System.Security.Claims.ClaimTypes.Role).Select(c => c.Value).ToList();
+        
+        if (roles.Contains("Admin"))
+            return "👑 مدير";
+        if (roles.Contains("Moderator"))
+            return "🛡️ مشرف";
+        if (roles.Contains("User"))
+            return "👤 مستخدم";
+        
+        return "👥 زائر";
+    }
+
+    private async Task HandleLogout()
+    {
+        _showMenu = false;
+        
+        var confirmed = await JS.InvokeAsync<bool>("confirm", "هل أنت متأكد من تسجيل الخروج؟");
+        if (!confirmed)
+            return;
+
+        await AccountApi.Logout();
+        Navigation.NavigateTo("/", true);
+    }
+
+    protected override void OnInitialized()
+    {
+        // Close menu when clicking outside
+        base.OnInitialized();
+    }
+}
+
+<style>
+    .user-info-component {
+        position: relative;
+    }
+
+    .user-menu {
+        position: relative;
+    }
+
+    .user-button {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 15px;
+        background: white;
+        border: 1px solid #e0e0e0;
+        border-radius: 25px;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .user-button:hover {
+        background: #f8f9fa;
+        border-color: #667eea;
+    }
+
+    .user-avatar {
+        width: 35px;
+        height: 35px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 1.1rem;
+    }
+
+    .user-details {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        text-align: right;
+    }
+
+    .user-name {
+        font-weight: 600;
+        color: #333;
+        font-size: 0.9rem;
+    }
+
+    .user-role {
+        font-size: 0.75rem;
+        color: #666;
+    }
+
+    .dropdown-arrow {
+        font-size: 0.7rem;
+        color: #666;
+        transition: transform 0.2s;
+    }
+
+    .user-button:hover .dropdown-arrow {
+        transform: translateY(2px);
+    }
+
+    .dropdown-menu {
+        position: absolute;
+        top: calc(100% + 10px);
+        left: 0;
+        background: white;
+        border: 1px solid #e0e0e0;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        min-width: 280px;
+        z-index: 1000;
+        animation: slideDown 0.2s ease;
+    }
+
+    @@keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .menu-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 15px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 12px 12px 0 0;
+    }
+
+    .menu-avatar {
+        width: 45px;
+        height: 45px;
+        border-radius: 50%;
+        background: white;
+        color: #667eea;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 1.3rem;
+    }
+
+    .menu-user-info {
+        flex: 1;
+    }
+
+    .menu-username {
+        font-weight: 600;
+        font-size: 1rem;
+    }
+
+    .menu-email {
+        font-size: 0.85rem;
+        opacity: 0.9;
+    }
+
+    .menu-divider {
+        height: 1px;
+        background: #e0e0e0;
+        margin: 8px 0;
+    }
+
+    .menu-section-title {
+        padding: 10px 15px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: #999;
+        text-transform: uppercase;
+    }
+
+    .menu-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 15px;
+        color: #333;
+        text-decoration: none;
+        transition: all 0.2s;
+        border: none;
+        background: none;
+        width: 100%;
+        text-align: right;
+        cursor: pointer;
+    }
+
+    .menu-item:hover {
+        background: #f8f9fa;
+    }
+
+    .menu-item.admin {
+        color: #667eea;
+    }
+
+    .menu-item.admin:hover {
+        background: #f0f2ff;
+    }
+
+    .menu-item.logout {
+        color: #dc3545;
+        border-radius: 0 0 12px 12px;
+    }
+
+    .menu-item.logout:hover {
+        background: #fff5f5;
+    }
+
+    .menu-icon {
+        font-size: 1.2rem;
+        width: 24px;
+        text-align: center;
+    }
+
+    .auth-buttons {
+        display: flex;
+        gap: 10px;
+    }
+
+    .btn {
+        padding: 8px 20px;
+        border-radius: 20px;
+        text-decoration: none;
+        font-weight: 500;
+        transition: all 0.2s;
+        display: inline-block;
+    }
+
+    .btn-outline {
+        background: white;
+        color: #667eea;
+        border: 1px solid #667eea;
+    }
+
+    .btn-outline:hover {
+        background: #f0f2ff;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+</style>

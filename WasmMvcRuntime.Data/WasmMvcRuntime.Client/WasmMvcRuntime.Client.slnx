@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="../WasmMvcRuntime.Abstractions/WasmMvcRuntime.Abstractions.csproj" />
+  <Project Path="../WasmMvcRuntime.Core/WasmMvcRuntime.Core.csproj" />
+  <Project Path="WasmMvcRuntime.Client.csproj" />
+</Solution>

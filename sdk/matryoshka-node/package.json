@@ -1,0 +1,32 @@
+{
+  "name": "@matryoshka/node",
+  "version": "1.0.0",
+  "description": "Matryoshka database encryption SDK for Node.js — wire-compatible with the .NET EntityCrypt.EFCore library",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "test": "node --test dist/tests/interop.test.js",
+    "test:ts": "npx tsx --test src/tests/interop.test.ts"
+  },
+  "keywords": [
+    "encryption",
+    "database",
+    "aes-256-gcm",
+    "matryoshka",
+    "efcore",
+    "interop"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^25.3.3",
+    "typescript": "^5.7.0"
+  },
+  "files": [
+    "dist/**/*.js",
+    "dist/**/*.d.ts"
+  ]
+}

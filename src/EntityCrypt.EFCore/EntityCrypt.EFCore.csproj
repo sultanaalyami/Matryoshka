@@ -25,6 +25,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- ASP.NET Core — للـ Middleware وصفحة تدوير المفاتيح -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- Reference to Core encryption library -->
     <ProjectReference Include="..\EntityCrypt.Core\EntityCrypt.Core.csproj" />
   </ItemGroup>

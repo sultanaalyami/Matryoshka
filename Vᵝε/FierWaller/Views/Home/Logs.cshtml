@@ -1,0 +1,204 @@
+﻿@{
+    ViewData["Title"] = "سجلات المرور";
+    var isRunning = ViewBag.IsRunning as bool? ?? false;
+}
+
+<div class="logs-container">
+    <!-- Header -->
+    <div class="page-header mb-4">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <h1>
+                    <i class="bi bi-journal-text me-2"></i>
+                    سجلات المرور
+                </h1>
+                <p class="text-muted mb-0">عرض وتصفية جميع الطلبات المُلتقطة</p>
+            </div>
+            <div class="col-md-6 text-md-end">
+                <span class="badge @(isRunning ? "bg-success" : "bg-secondary") fs-6 me-2">
+                    <i class="bi @(isRunning ? "bi-broadcast" : "bi-broadcast")"></i>
+                    @(isRunning ? "نشط" : "متوقف")
+                </span>
+                <span class="badge bg-primary fs-6" id="logsCount">0 سجل</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="card filter-card mb-4">
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">نوع الطلب</label>
+                    <select class="form-select" id="filterMethod">
+                        <option value="">الكل</option>
+                        <option value="GET">GET</option>
+                        <option value="POST">POST</option>
+                        <option value="PUT">PUT</option>
+                        <option value="DELETE">DELETE</option>
+                        <option value="PATCH">PATCH</option>
+                        <option value="OPTIONS">OPTIONS</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">رمز الحالة</label>
+                    <select class="form-select" id="filterStatus">
+                        <option value="">الكل</option>
+                        <option value="200">200 - OK</option>
+                        <option value="201">201 - Created</option>
+                        <option value="204">204 - No Content</option>
+                        <option value="301">301 - Moved</option>
+                        <option value="302">302 - Found</option>
+                        <option value="304">304 - Not Modified</option>
+                        <option value="400">400 - Bad Request</option>
+                        <option value="401">401 - Unauthorized</option>
+                        <option value="403">403 - Forbidden</option>
+                        <option value="404">404 - Not Found</option>
+                        <option value="500">500 - Server Error</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">بحث في الرابط</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        <input type="text" class="form-control" id="filterUrl" placeholder="أدخل جزء من الرابط...">
+                    </div>
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button class="btn btn-primary w-100" id="btnApplyFilter">
+                        <i class="bi bi-funnel me-1"></i> تصفية
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Logs Table -->
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center gap-3">
+                <h5 class="mb-0">النتائج</h5>
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" id="autoRefresh" checked>
+                    <label class="form-check-label" for="autoRefresh">تحديث تلقائي</label>
+                </div>
+            </div>
+            <div class="btn-group">
+                <button class="btn btn-sm btn-outline-danger" id="btnDeleteSelected" disabled>
+                    <i class="bi bi-trash me-1"></i> حذف المحدد
+                </button>
+                <button class="btn btn-sm btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown">
+                    <i class="bi bi-download me-1"></i> تصدير
+                </button>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="/api/proxy/export/csv"><i class="bi bi-filetype-csv me-2"></i>تصدير CSV</a></li>
+                    <li><a class="dropdown-item" href="/api/proxy/export/json"><i class="bi bi-filetype-json me-2"></i>تصدير JSON</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover logs-table mb-0">
+                    <thead>
+                        <tr>
+                            <th style="width: 40px;">
+                                <input type="checkbox" class="form-check-input" id="selectAll">
+                            </th>
+                            <th style="width: 50px;">#</th>
+                            <th style="width: 150px;">الوقت</th>
+                            <th style="width: 80px;">النوع</th>
+                            <th>المضيف</th>
+                            <th>المسار</th>
+                            <th style="width: 100px;">الحالة</th>
+                            <th style="width: 100px;">الحجم</th>
+                            <th style="width: 90px;">المدة</th>
+                            <th style="width: 80px;">إجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="logsTableBody">
+                        <!-- سيتم ملؤها بـ JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+            <div id="loadingState" class="text-center py-5 d-none">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">جاري التحميل...</span>
+                </div>
+                <p class="mt-2 text-muted">جاري تحميل السجلات...</p>
+            </div>
+            <div id="emptyLogsState" class="empty-state d-none">
+                <i class="bi bi-inbox"></i>
+                <h5>لا توجد سجلات</h5>
+                <p>لم يتم العثور على سجلات مطابقة للفلتر</p>
+            </div>
+        </div>
+        <div class="card-footer">
+            <nav>
+                <ul class="pagination pagination-sm justify-content-center mb-0" id="pagination">
+                    <!-- سيتم ملؤها بـ JavaScript -->
+                </ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+<!-- Request Details Modal (same as Index) -->
+<div class="modal fade" id="requestModal" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="bi bi-info-circle me-2"></i>
+                    تفاصيل الطلب
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <ul class="nav nav-tabs" id="detailsTabs">
+                    <li class="nav-item">
+                        <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabGeneral">عام</button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabRequestHeaders">رؤوس الطلب</button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabResponseHeaders">رؤوس الرد</button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabRequestBody">محتوى الطلب</button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabResponseBody">محتوى الرد</button>
+                    </li>
+                </ul>
+                <div class="tab-content pt-3">
+                    <div class="tab-pane fade show active" id="tabGeneral">
+                        <div class="details-grid" id="generalInfo"></div>
+                    </div>
+                    <div class="tab-pane fade" id="tabRequestHeaders">
+                        <pre class="code-block" id="requestHeaders"></pre>
+                    </div>
+                    <div class="tab-pane fade" id="tabResponseHeaders">
+                        <pre class="code-block" id="responseHeaders"></pre>
+                    </div>
+                    <div class="tab-pane fade" id="tabRequestBody">
+                        <pre class="code-block" id="requestBody"></pre>
+                    </div>
+                    <div class="tab-pane fade" id="tabResponseBody">
+                        <pre class="code-block" id="responseBody"></pre>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إغلاق</button>
+                <button type="button" class="btn btn-primary" id="btnCopyDetails">
+                    <i class="bi bi-clipboard me-1"></i> نسخ
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/logs.js"></script>
+}

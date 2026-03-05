@@ -1,0 +1,37 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    
+    <!-- معلومات الحزمة -->
+    <PackageId>EntityCrypt.Core</PackageId>
+    <Version>2.0.0</Version>
+    <Authors>EntityCrypt Team</Authors>
+    <Company>EntityCrypt</Company>
+    <Product>EntityCrypt Hierarchical Encryption Library</Product>
+    <Description>مكتبة تشفير هرمي متعددة الطبقات لـ Entity Framework Core مع دعم كامل للبيانات الخاملة (Data at Rest) ومعايير الأمن السيبراني + Post-Quantum Cryptography (PQC) في .NET 10</Description>
+    <PackageTags>encryption;entityframework;security;cybersecurity;hierarchical;sqlite;sqlserver;postgresql;post-quantum;pqc;ml-kem;ml-dsa</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/entitycrypt/entitycrypt</RepositoryUrl>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    
+    <!-- ⚠️ CRITICAL: تفعيل UTF-8 بدون BOM كترميز افتراضي -->
+    <Utf8Output>true</Utf8Output>
+    
+    <!-- قمع تحذيرات PQC التجريبية في .NET 10 -->
+    <NoWarn>$(NoWarn);SYSLIB5006</NoWarn>
+    
+    <!-- التحسينات -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+</Project>

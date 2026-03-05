@@ -1,0 +1,30 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>preview</LangVersion>
+    
+    <!-- Suppress PQC experimental warnings -->
+    <NoWarn>$(NoWarn);SYSLIB5006</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- EF Core -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.1" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.1" />
+    
+    <!-- HTTP Client for Cloud APIs -->
+    <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Project References -->
+    <ProjectReference Include="..\WasmMvcRuntime.Identity\WasmMvcRuntime.Identity.csproj" />
+    
+    <!-- EntityCrypt for Transparent Encryption -->
+    <ProjectReference Include="..\..\src\EntityCrypt.EFCore\EntityCrypt.EFCore.csproj" />
+  </ItemGroup>
+
+</Project>

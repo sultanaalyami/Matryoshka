@@ -1,0 +1,320 @@
+﻿@{
+    ViewData["Title"] = "المساعدة";
+}
+
+<div class="help-container">
+    <!-- Header -->
+    <div class="page-header mb-4">
+        <h1>
+            <i class="bi bi-question-circle me-2"></i>
+            المساعدة والدليل
+        </h1>
+        <p class="text-muted mb-0">دليل استخدام FierWaller Monitor</p>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-3">
+            <!-- Navigation -->
+            <div class="card sticky-top" style="top: 20px;">
+                <div class="card-body">
+                    <nav class="nav flex-column help-nav">
+                        <a class="nav-link active" href="#intro">مقدمة</a>
+                        <a class="nav-link" href="#getting-started">البداية</a>
+                        <a class="nav-link" href="#features">الميزات</a>
+                        <a class="nav-link" href="#settings">الإعدادات</a>
+                        <a class="nav-link" href="#ssl">شهادة SSL</a>
+                        <a class="nav-link" href="#api">واجهة API</a>
+                        <a class="nav-link" href="#troubleshooting">استكشاف الأخطاء</a>
+                    </nav>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-9">
+            <!-- Introduction -->
+            <section id="intro" class="help-section mb-5">
+                <div class="card">
+                    <div class="card-body">
+                        <h2><i class="bi bi-info-circle me-2"></i>مقدمة</h2>
+                        <p>FierWaller Monitor هو أداة متقدمة لمراقبة وتحليل حركة HTTP/HTTPS في الوقت الفعلي.</p>
+                        <h5>الميزات الرئيسية:</h5>
+                        <ul>
+                            <li>مراقبة جميع طلبات HTTP/HTTPS</li>
+                            <li>فك تشفير HTTPS لعرض المحتوى</li>
+                            <li>تصفية حسب النطاقات المحددة</li>
+                            <li>تصدير السجلات (CSV/JSON)</li>
+                            <li>إحصائيات وتحليلات مفصلة</li>
+                            <li>واجهة مستخدم عربية حديثة</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Getting Started -->
+            <section id="getting-started" class="help-section mb-5">
+                <div class="card">
+                    <div class="card-body">
+                        <h2><i class="bi bi-play-circle me-2"></i>البداية</h2>
+                        <div class="steps">
+                            <div class="step">
+                                <div class="step-number">1</div>
+                                <div class="step-content">
+                                    <h5>تشغيل التطبيق</h5>
+                                    <p>قم بتشغيل التطبيق كمسؤول للسماح بإنشاء Proxy على مستوى النظام.</p>
+                                </div>
+                            </div>
+                            <div class="step">
+                                <div class="step-number">2</div>
+                                <div class="step-content">
+                                    <h5>بدء المراقبة</h5>
+                                    <p>انقر على زر "بدء المراقبة" في لوحة التحكم. سيتم تفعيل Proxy على المنفذ 8888.</p>
+                                </div>
+                            </div>
+                            <div class="step">
+                                <div class="step-number">3</div>
+                                <div class="step-content">
+                                    <h5>تثبيت شهادة SSL (اختياري)</h5>
+                                    <p>لفك تشفير HTTPS، قم بتثبيت شهادة الجذر في مخزن الشهادات الموثوقة.</p>
+                                </div>
+                            </div>
+                            <div class="step">
+                                <div class="step-number">4</div>
+                                <div class="step-content">
+                                    <h5>مراقبة الحركة</h5>
+                                    <p>ستظهر جميع الطلبات في الجدول المباشر. انقر على أي طلب لعرض التفاصيل.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Features -->
+            <section id="features" class="help-section mb-5">
+                <div class="card">
+                    <div class="card-body">
+                        <h2><i class="bi bi-stars me-2"></i>الميزات</h2>
+                        
+                        <h5 class="mt-4">لوحة التحكم</h5>
+                        <p>تعرض إحصائيات مباشرة وجدول حركة المرور في الوقت الفعلي.</p>
+
+                        <h5 class="mt-4">سجلات المرور</h5>
+                        <p>عرض تفصيلي لجميع الطلبات مع إمكانية التصفية والبحث.</p>
+
+                        <h5 class="mt-4">تفاصيل الطلب</h5>
+                        <ul>
+                            <li><strong>معلومات عامة:</strong> URL، النوع، الحالة، المدة</li>
+                            <li><strong>رؤوس الطلب:</strong> جميع headers المُرسلة</li>
+                            <li><strong>رؤوس الرد:</strong> جميع headers المُستلمة</li>
+                            <li><strong>محتوى الطلب:</strong> Body المُرسل</li>
+                            <li><strong>محتوى الرد:</strong> Body المُستلم</li>
+                        </ul>
+
+                        <h5 class="mt-4">التصدير</h5>
+                        <p>تصدير السجلات بتنسيق CSV أو JSON لتحليلها لاحقاً.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Settings -->
+            <section id="settings" class="help-section mb-5">
+                <div class="card">
+                    <div class="card-body">
+                        <h2><i class="bi bi-gear me-2"></i>الإعدادات</h2>
+                        
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>الإعداد</th>
+                                    <th>الوصف</th>
+                                    <th>القيمة الافتراضية</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>منفذ Proxy</td>
+                                    <td>المنفذ الذي يستمع عليه Proxy</td>
+                                    <td>8888</td>
+                                </tr>
+                                <tr>
+                                    <td>فك تشفير HTTPS</td>
+                                    <td>السماح بقراءة محتوى HTTPS</td>
+                                    <td>مُفعّل</td>
+                                </tr>
+                                <tr>
+                                    <td>التقاط محتوى الطلب</td>
+                                    <td>حفظ body الطلبات</td>
+                                    <td>مُفعّل</td>
+                                </tr>
+                                <tr>
+                                    <td>التقاط محتوى الرد</td>
+                                    <td>حفظ body الردود</td>
+                                    <td>مُفعّل</td>
+                                </tr>
+                                <tr>
+                                    <td>الحد الأقصى للمحتوى</td>
+                                    <td>أقصى حجم للمحتوى المُلتقط</td>
+                                    <td>1 MB</td>
+                                </tr>
+                                <tr>
+                                    <td>فلتر النطاقات</td>
+                                    <td>مراقبة نطاقات محددة فقط</td>
+                                    <td>GitHub, Microsoft</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SSL Certificate -->
+            <section id="ssl" class="help-section mb-5">
+                <div class="card">
+                    <div class="card-body">
+                        <h2><i class="bi bi-shield-lock me-2"></i>شهادة SSL</h2>
+                        
+                        <div class="alert alert-warning">
+                            <i class="bi bi-exclamation-triangle me-2"></i>
+                            <strong>تحذير:</strong> تثبيت شهادة الجذر يسمح للتطبيق بفك تشفير جميع اتصالات HTTPS. استخدم هذه الميزة للتطوير فقط.
+                        </div>
+
+                        <h5>خطوات التثبيت (Windows):</h5>
+                        <ol>
+                            <li>افتح <code>certmgr.msc</code></li>
+                            <li>انتقل إلى Trusted Root Certification Authorities > Certificates</li>
+                            <li>انقر بزر الماوس الأيمن > All Tasks > Import</li>
+                            <li>استعرض إلى <code>%USERPROFILE%\.titanium\RootCertificate.pfx</code></li>
+                            <li>أكمل عملية الاستيراد</li>
+                        </ol>
+
+                        <h5>إزالة الشهادة:</h5>
+                        <p>ابحث عن "Titanium Root Certificate" في مخزن الشهادات واحذفها.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- API -->
+            <section id="api" class="help-section mb-5">
+                <div class="card">
+                    <div class="card-body">
+                        <h2><i class="bi bi-code-slash me-2"></i>واجهة API</h2>
+                        
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Endpoint</th>
+                                        <th>Method</th>
+                                        <th>الوصف</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><code>/api/proxy/status</code></td>
+                                        <td><span class="badge bg-primary">GET</span></td>
+                                        <td>حالة Proxy الحالية</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>/api/proxy/start</code></td>
+                                        <td><span class="badge bg-success">POST</span></td>
+                                        <td>بدء تشغيل Proxy</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>/api/proxy/stop</code></td>
+                                        <td><span class="badge bg-success">POST</span></td>
+                                        <td>إيقاف Proxy</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>/api/proxy/logs</code></td>
+                                        <td><span class="badge bg-primary">GET</span></td>
+                                        <td>جلب جميع السجلات</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>/api/proxy/logs/{id}</code></td>
+                                        <td><span class="badge bg-primary">GET</span></td>
+                                        <td>تفاصيل طلب معين</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>/api/proxy/statistics</code></td>
+                                        <td><span class="badge bg-primary">GET</span></td>
+                                        <td>الإحصائيات</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>/api/proxy/export/csv</code></td>
+                                        <td><span class="badge bg-primary">GET</span></td>
+                                        <td>تصدير CSV</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>/api/proxy/stream</code></td>
+                                        <td><span class="badge bg-primary">GET</span></td>
+                                        <td>Server-Sent Events للتحديث المباشر</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Troubleshooting -->
+            <section id="troubleshooting" class="help-section mb-5">
+                <div class="card">
+                    <div class="card-body">
+                        <h2><i class="bi bi-wrench me-2"></i>استكشاف الأخطاء</h2>
+                        
+                        <div class="accordion" id="troubleshootingAccordion">
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#issue1">
+                                        لا تظهر أي طلبات
+                                    </button>
+                                </h2>
+                                <div id="issue1" class="accordion-collapse collapse show" data-bs-parent="#troubleshootingAccordion">
+                                    <div class="accordion-body">
+                                        <ul>
+                                            <li>تأكد من أن Proxy قيد التشغيل (الحالة "نشط")</li>
+                                            <li>تحقق من إعدادات Proxy في النظام</li>
+                                            <li>تأكد من أن النطاقات المحددة صحيحة</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#issue2">
+                                        أخطاء SSL/HTTPS
+                                    </button>
+                                </h2>
+                                <div id="issue2" class="accordion-collapse collapse" data-bs-parent="#troubleshootingAccordion">
+                                    <div class="accordion-body">
+                                        <ul>
+                                            <li>تأكد من تثبيت شهادة الجذر بشكل صحيح</li>
+                                            <li>أعد تشغيل المتصفح بعد تثبيت الشهادة</li>
+                                            <li>بعض المواقع قد تستخدم Certificate Pinning</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#issue3">
+                                        المنفذ مستخدم بالفعل
+                                    </button>
+                                </h2>
+                                <div id="issue3" class="accordion-collapse collapse" data-bs-parent="#troubleshootingAccordion">
+                                    <div class="accordion-body">
+                                        <ul>
+                                            <li>غيّر منفذ Proxy في الإعدادات</li>
+                                            <li>أغلق أي تطبيقات أخرى تستخدم المنفذ</li>
+                                            <li>استخدم الأمر: <code>netstat -ano | findstr :8888</code></li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>

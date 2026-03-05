@@ -1,0 +1,192 @@
+﻿@using WasmMvcRuntime.Client.Services
+@inject DatabaseInitializationService DbInit
+@inject IJSRuntime JS
+
+@if (!_initialized)
+{
+    <div class="app-initializer">
+        <div class="init-card">
+            <div class="logo">@(_hasError ? "⚠️" : "🚀")</div>
+            <h2>@(_hasError ? "حدث خطأ" : "جاري التهيئة")</h2>
+            <p>@_status</p>
+            
+            @if (!_hasError)
+            {
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: @(_progress)%"></div>
+                </div>
+            }
+            else
+            {
+                <button @onclick="RetryInitialization" class="retry-btn">
+                    🔄 إعادة المحاولة
+                </button>
+            }
+        </div>
+    </div>
+}
+else
+{
+    @ChildContent
+}
+
+@code {
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    private bool _initialized = false;
+    private bool _hasError = false;
+    private string _status = "بدء التطبيق...";
+    private int _progress = 0;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await InitializeAppAsync();
+    }
+
+    private async Task InitializeAppAsync()
+    {
+        try
+        {
+            _hasError = false;
+            
+            // Step 1: Start
+            _status = "بدء التطبيق...";
+            _progress = 10;
+            StateHasChanged();
+            await Task.Delay(200); // UI update
+
+            // Step 2: Check/Initialize database
+            _status = "تهيئة قاعدة البيانات...";
+            _progress = 30;
+            StateHasChanged();
+            await Task.Delay(200);
+
+            // ✅ Always initialize (safe to call multiple times)
+            await DbInit.InitializeAsync();
+
+            // Step 3: Verify
+            _status = "التحقق من البيانات...";
+            _progress = 70;
+            StateHasChanged();
+            await Task.Delay(200);
+
+            var stats = await DbInit.GetStatsAsync();
+            await JS.InvokeVoidAsync("console.log", $"[AppInit] DB Stats: {stats.UsersCount} users, {stats.WeatherDataCount} weather, {stats.CitiesCount} cities");
+
+            // Step 4: Complete
+            _status = "جاهز!";
+            _progress = 100;
+            StateHasChanged();
+            await Task.Delay(500);
+
+            _initialized = true;
+        }
+        catch (Exception ex)
+        {
+            _hasError = true;
+            _status = $"خطأ في التهيئة: {ex.Message}";
+            _progress = 0;
+            
+            await JS.InvokeVoidAsync("console.error", "[AppInit]", ex.ToString());
+            
+            // Don't throw - allow retry
+            StateHasChanged();
+        }
+    }
+
+    private async Task RetryInitialization()
+    {
+        _hasError = false;
+        _status = "جاري إعادة المحاولة...";
+        _progress = 0;
+        StateHasChanged();
+        
+        await Task.Delay(500);
+        await InitializeAppAsync();
+    }
+}
+
+<style>
+    .app-initializer {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+    }
+
+    .init-card {
+        background: white;
+        padding: 3rem;
+        border-radius: 20px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        text-align: center;
+        min-width: 350px;
+        max-width: 500px;
+    }
+
+    .logo {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+        animation: bounce 1s infinite;
+    }
+
+    @@keyframes bounce {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-10px); }
+    }
+
+    .init-card h2 {
+        margin: 0 0 0.5rem;
+        color: #333;
+    }
+
+    .init-card p {
+        color: #666;
+        margin: 0 0 1.5rem;
+        font-size: 0.95rem;
+        line-height: 1.5;
+    }
+
+    .progress-bar {
+        height: 8px;
+        background: #eee;
+        border-radius: 4px;
+        overflow: hidden;
+    }
+
+    .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #667eea, #764ba2);
+        transition: width 0.3s ease;
+        border-radius: 4px;
+    }
+
+    .retry-btn {
+        padding: 0.75rem 1.5rem;
+        background: #667eea;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 1rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+    .retry-btn:hover {
+        background: #5568d3;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+
+    .retry-btn:active {
+        transform: translateY(0);
+    }
+</style>

@@ -1,0 +1,71 @@
+﻿{
+  "MerkleEncryption": {
+    "Examples": {
+      "RunOnStartup": false,
+      "DefaultExample": "Complete",
+      "EnableLogging": true
+    },
+    "Security": {
+      "DefaultSecurityLevel": "Kyber768",
+      "EnableTamperDetection": true,
+      "TamperThreshold": 3,
+      "AutoEscalate": true
+    },
+    "Performance": {
+      "BenchmarkIterations": 1000,
+      "EnablePerformanceLogging": true,
+      "WarmupIterations": 100
+    },
+    "Database": {
+      "DefaultDatabaseId": "wasmapp-db",
+      "EnableConsensusVerification": true,
+      "RequireConsensusForOperations": true
+    },
+    "Logging": {
+      "LogLevel": "Information",
+      "EnableAuditLogs": true,
+      "MaxAuditLogs": 10000,
+      "LogToFile": false,
+      "LogFilePath": "logs/merkle-encryption.log"
+    }
+  },
+  "VbeParameters": {
+    "Kyber512": {
+      "SecurityLevel": "128-bit",
+      "Dimension": 256,
+      "Modulus": 3329,
+      "ErrorBound": 2.5,
+      "FailureProbability": 2.23e-139,
+      "UseCase": "Standard applications"
+    },
+    "Kyber768": {
+      "SecurityLevel": "192-bit",
+      "Dimension": 256,
+      "Modulus": 3329,
+      "ErrorBound": 2.0,
+      "FailureProbability": 2.32e-164,
+      "UseCase": "High-security applications"
+    },
+    "Kyber1024": {
+      "SecurityLevel": "256-bit",
+      "Dimension": 256,
+      "Modulus": 3329,
+      "ErrorBound": 2.0,
+      "FailureProbability": 2.28e-174,
+      "UseCase": "Government / Military"
+    }
+  },
+  "Alerts": {
+    "EnableSecurityAlerts": true,
+    "AlertThresholds": {
+      "TamperAttempts": 3,
+      "FailedDecryption": 5,
+      "ConsensusFailure": 1
+    },
+    "NotificationChannels": {
+      "Email": true,
+      "Slack": false,
+      "Webhook": false
+    }
+  }
+}

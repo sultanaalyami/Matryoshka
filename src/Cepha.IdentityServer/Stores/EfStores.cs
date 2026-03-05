@@ -49,11 +49,17 @@ public class EfClientStore : IClientStore
             Encoding.UTF8.GetBytes(client.ClientSecretHash));
     }
 
-    internal static string HashSecret(string secret)
+    internal static string HashSecret(string secret, int iterations = 600_000)
     {
-        var salt = Encoding.UTF8.GetBytes("Cepha.IdentityServer.ClientSecret");
-        return Convert.ToBase64String(KeyDerivation.Pbkdf2(secret, salt, KeyDerivationPrf.HMACSHA256, 100_000, 32));
+        var salt = Encoding.UTF8.GetBytes("Cepha.IdentityServer.ClientSecret.v2");
+        return Convert.ToBase64String(KeyDerivation.Pbkdf2(secret, salt, KeyDerivationPrf.HMACSHA512, iterations, 64));
     }
+
+    /// <summary>
+    /// Public accessor for hashing client secrets — PBKDF2-HMACSHA512, 600K iterations, 64-byte output.
+    /// OWASP 2024 compliant. Financial-grade security.
+    /// </summary>
+    public static string HashClientSecret(string secret, int iterations = 600_000) => HashSecret(secret, iterations);
 }
 
 public class EfGrantStore : IGrantStore
@@ -184,6 +190,9 @@ public class EfAuditStore : IAuditStore
 
     public async Task AppendAsync(AuditEntry entry, CancellationToken ct = default)
     {
+        // Ensure UTC for consistent hashing across SQLite round-trips
+        entry.Timestamp = DateTime.SpecifyKind(entry.Timestamp, DateTimeKind.Utc);
+
         // Merkle chain: link to previous entry
         var previous = await _db.AuditEntries
             .OrderByDescending(a => a.Id)
@@ -216,7 +225,9 @@ public class EfAuditStore : IAuditStore
 
     private static string ComputeHash(AuditEntry entry)
     {
-        var data = $"{entry.EventType}|{entry.SubjectId}|{entry.ClientId}|{entry.Timestamp:O}|{entry.Success}|{entry.Details}|{entry.PreviousHash}";
+        // Use fixed UTC format to survive SQLite DateTime round-trip (SQLite strips Kind info)
+        var ts = DateTime.SpecifyKind(entry.Timestamp, DateTimeKind.Utc).ToString("O");
+        var data = $"{entry.EventType}|{entry.SubjectId}|{entry.ClientId}|{ts}|{entry.Success}|{entry.Details}|{entry.PreviousHash}";
         var hash = SHA256.HashData(Encoding.UTF8.GetBytes(data));
         return Convert.ToBase64String(hash);
     }
@@ -226,6 +237,9 @@ public class EfCertificateStore : ICertificateStore
 {
     private readonly IdentityServerDbContext _db;
     public EfCertificateStore(IdentityServerDbContext db) => _db = db;
+
+    /// <summary>Expose DbContext for auto-revocation queries.</summary>
+    public IdentityServerDbContext GetDbContext() => _db;
 
     public async Task<IssuedCertificate?> FindByIdAsync(string certificateId, CancellationToken ct = default)
         => await _db.IssuedCertificates.FindAsync([certificateId], ct);

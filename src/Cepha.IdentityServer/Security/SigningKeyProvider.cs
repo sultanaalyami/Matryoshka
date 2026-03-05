@@ -29,10 +29,10 @@ public class MerkleSigningKeyProvider : ISigningKeyProvider
     private readonly SemaphoreSlim _initLock = new(1, 1);
     private bool _initialized;
 
-    public MerkleSigningKeyProvider(IdentityServerOptions options)
+    public MerkleSigningKeyProvider(IdentityServerOptions options, MerkleKeyTree merkleTree)
     {
         _options = options;
-        _merkleTree = new MerkleKeyTree();
+        _merkleTree = merkleTree;
     }
 
     public async Task InitializeAsync(CancellationToken ct = default)
@@ -117,7 +117,7 @@ public class MerkleSigningKeyProvider : ISigningKeyProvider
         return await Task.FromResult(jwks);
     }
 
-    private static RsaSecurityKey DeriveRsaKey(byte[] seed)
+    private RsaSecurityKey DeriveRsaKey(byte[] seed)
     {
         // Use HKDF to expand Merkle-derived key into RSA key material seed
         var expandedSeed = HKDF.DeriveKey(
@@ -126,8 +126,8 @@ public class MerkleSigningKeyProvider : ISigningKeyProvider
             outputLength: 32,
             info: Encoding.UTF8.GetBytes("Cepha.IdentityServer.RSA"));
 
-        // Use deterministic RSA generation from seed
-        var rsa = System.Security.Cryptography.RSA.Create(2048);
+        // Use configured RSA key size (4096 for financial-grade)
+        var rsa = System.Security.Cryptography.RSA.Create(_options.RsaKeySize);
         var keyId = Convert.ToBase64String(
             System.Security.Cryptography.SHA256.HashData(expandedSeed)[..8])
             .Replace("+", "-").Replace("/", "_").TrimEnd('=');
@@ -141,12 +141,18 @@ public class MerkleSigningKeyProvider : ISigningKeyProvider
 /// </summary>
 public class InMemorySigningKeyProvider : ISigningKeyProvider
 {
+    private readonly IdentityServerOptions _options;
     private RsaSecurityKey? _key;
     private SigningCredentials? _credentials;
 
+    public InMemorySigningKeyProvider(IdentityServerOptions options)
+    {
+        _options = options;
+    }
+
     public Task InitializeAsync(CancellationToken ct = default)
     {
-        var rsa = System.Security.Cryptography.RSA.Create(2048);
+        var rsa = System.Security.Cryptography.RSA.Create(_options.RsaKeySize);
         _key = new RsaSecurityKey(rsa) { KeyId = "cepha-ids-dev" };
         _credentials = new SigningCredentials(_key, SecurityAlgorithms.RsaSha256);
         return Task.CompletedTask;

@@ -1,0 +1,101 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WasmMVC Runtime - تطبيق MVC على WebAssembly</title>
+    <base href="/" />
+    <link rel="preload" id="webassembly" />
+    <link rel="stylesheet" href="lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="css/app.css" />
+    <link rel="icon" type="image/png" href="favicon.png" />
+    <link href="WasmMvcRuntime.Client.styles.css" rel="stylesheet" />
+    <link href="manifest.webmanifest" rel="manifest" />
+    <link rel="apple-touch-icon" sizes="512x512" href="icon-512.png" />
+    <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png" />
+    <script type="importmap"></script>
+</head>
+
+<body>
+    <div id="app">
+        <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; font-family: Arial, sans-serif;">
+            <div style="font-size: 4rem; margin-bottom: 1rem;">🚀</div>
+            <h2 style="color: #667eea; margin-bottom: 1rem;">جاري التحميل...</h2>
+            <svg class="loading-progress" style="width: 100px; height: 100px;">
+                <circle r="40%" cx="50%" cy="50%" />
+                <circle r="40%" cx="50%" cy="50%" />
+            </svg>
+            <div class="loading-progress-text" style="margin-top: 1rem; color: #666;"></div>
+        </div>
+    </div>
+
+    <div id="blazor-error-ui" style="background: #f8d7da; padding: 1rem; border-radius: 5px; border: 1px solid #f5c6cb; color: #721c24; text-align: center;">
+        <strong>حدث خطأ غير متوقع</strong>
+        <br/>
+        <a href="." class="reload" style="color: #004085; margin: 0 0.5rem;">إعادة التحميل</a>
+        <span class="dismiss" style="cursor: pointer; font-size: 1.5rem;">🗙</span>
+    </div>
+
+    <!-- ✅ Database Management JavaScript -->
+    <script>
+        // Download file function
+        window.downloadFile = function (filename, base64Content, contentType) {
+            try {
+                const byteCharacters = atob(base64Content);
+                const byteNumbers = new Array(byteCharacters.length);
+                for (let i = 0; i < byteCharacters.length; i++) {
+                    byteNumbers[i] = byteCharacters.charCodeAt(i);
+                }
+                const byteArray = new Uint8Array(byteNumbers);
+                const blob = new Blob([byteArray], { type: contentType });
+
+                const url = window.URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = filename;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                window.URL.revokeObjectURL(url);
+            } catch (error) {
+                console.error('Download error:', error);
+                alert('فشل تحميل الملف: ' + error.message);
+            }
+        };
+
+        // Read file as text
+        window.readFileAsText = function (inputElement) {
+            return new Promise((resolve, reject) => {
+                const file = inputElement.files[0];
+                if (!file) {
+                    reject('No file selected');
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = (e) => resolve(e.target.result);
+                reader.onerror = (e) => reject('Error reading file');
+                reader.readAsText(file);
+            });
+        };
+
+        // Show confirmation dialog
+        window.confirmAction = function (message) {
+            return confirm(message);
+        };
+
+        // ✅ Console helper
+        window.logInfo = function(message) {
+            console.log('%c[App] ' + message, 'color: #667eea; font-weight: bold;');
+        };
+    </script>
+
+    <!-- ✅ Blazor WebAssembly - بدون AuthenticationService.js -->
+    <script src="_framework/blazor.webassembly#[.{fingerprint}].js"></script>
+    
+    <!-- ✅ Service Worker - Optional (يمكن حذفه إذا لم نستخدم PWA) -->
+    <!-- <script>navigator.serviceWorker.register('service-worker.js', { updateViaCache: 'none' });</script> -->
+</body>
+
+</html>

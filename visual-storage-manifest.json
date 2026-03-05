@@ -1,0 +1,116 @@
+{
+  "manifestId": "7704d1c4-121f-40ef-a2cc-e113cb3517c5",
+  "createdAt": "2025-12-05T00:53:21.8658584+00:00",
+  "version": "1.0.0",
+  "layers": [
+    {
+      "originalTableName": "MainTasks",
+      "encryptedTableName": "tbl_kxYzqFOi_1764896001838",
+      "tableHash": "69ba2e0b2eb185f5747450227b5a62feeb1fccefd394737b8abfc99f4bd656bf",
+      "fieldEncryptionKey": "***REDACTED***",
+      "createdAt": "2025-12-05T00:53:21.8423074+00:00",
+      "fieldMapping": {
+        "MainTaskID": "fld_6daafedcf6df",
+        "InstanceKey": "fld_7457aff5aa48",
+        "Name": "fld_20ea873e39eb",
+        "CreatedAt": "fld_9176b13bd130",
+        "LastModifiedAt": "fld_34ad59856d5a"
+      },
+      "layerIndex": 1,
+      "seed": "***REDACTED***",
+      "metadata": {
+        "Environment": "Windows",
+        "CreatedInWasm": false,
+        "IsDormant": false
+      }
+    },
+    {
+      "originalTableName": "ParentTasks",
+      "encryptedTableName": "tbl_7d0d72f2b6afd4eb",
+      "tableHash": "7d0d72f2b6afd4ebde6adfcc45d61e23b4d456962db97b95759413f8cde5ae1b",
+      "previousLayerHash": "69ba2e0b2eb185f5747450227b5a62feeb1fccefd394737b8abfc99f4bd656bf",
+      "fieldEncryptionKey": "***REDACTED***",
+      "createdAt": "2025-12-05T00:53:21.842463+00:00",
+      "fieldMapping": {
+        "ParentTaskID": "fld_ceecd6b09d33",
+        "MainTaskID": "fld_ea382a4ca998",
+        "InstanceKey": "fld_7ee82356bffe",
+        "ParentTaskLevel": "fld_6416316119b0",
+        "Name": "fld_ded27e92e01f",
+        "Status": "fld_46b3d34e4d21",
+        "CreatedAt": "fld_40eb300a6ebd",
+        "LastModifiedAt": "fld_a2cb3bbc4d1d"
+      },
+      "layerIndex": 2,
+      "seed": "***REDACTED***",
+      "metadata": {
+        "Environment": "Windows",
+        "CreatedInWasm": false,
+        "IsDormant": false
+      }
+    },
+    {
+      "originalTableName": "SubTasks",
+      "encryptedTableName": "tbl_d1f07e6b3e2f62c8",
+      "tableHash": "d1f07e6b3e2f62c8af115e12c169cf603fdfef1176bea5002b84299b1c75e676",
+      "previousLayerHash": "7d0d72f2b6afd4ebde6adfcc45d61e23b4d456962db97b95759413f8cde5ae1b",
+      "fieldEncryptionKey": "***REDACTED***",
+      "createdAt": "2025-12-05T00:53:21.8424783+00:00",
+      "fieldMapping": {},
+      "layerIndex": 3,
+      "seed": "***REDACTED***",
+      "metadata": {
+        "Environment": "Windows",
+        "CreatedInWasm": false,
+        "IsDormant": false
+      }
+    },
+    {
+      "originalTableName": "TaskViewMeta",
+      "encryptedTableName": "tbl_2ae5e6c8f99b97b4",
+      "tableHash": "2ae5e6c8f99b97b4fe3f493fb80341d8c84b38f3e75b17a537d2a7a9ce287250",
+      "previousLayerHash": "d1f07e6b3e2f62c8af115e12c169cf603fdfef1176bea5002b84299b1c75e676",
+      "fieldEncryptionKey": "***REDACTED***",
+      "createdAt": "2025-12-05T00:53:21.8424861+00:00",
+      "fieldMapping": {},
+      "layerIndex": 4,
+      "seed": "***REDACTED***",
+      "metadata": {
+        "Environment": "Windows",
+        "CreatedInWasm": false,
+        "IsDormant": false
+      }
+    },
+    {
+      "originalTableName": "DomLayoutInstructions",
+      "encryptedTableName": "tbl_63740ccabb80826c",
+      "tableHash": "63740ccabb80826cc7ad7907590871ddfb4877dba705726cc1e2391b66a5fa37",
+      "previousLayerHash": "2ae5e6c8f99b97b4fe3f493fb80341d8c84b38f3e75b17a537d2a7a9ce287250",
+      "fieldEncryptionKey": "***REDACTED***",
+      "createdAt": "2025-12-05T00:53:21.8424931+00:00",
+      "fieldMapping": {},
+      "layerIndex": 5,
+      "seed": "***REDACTED***",
+      "metadata": {
+        "Environment": "Windows",
+        "CreatedInWasm": false,
+        "IsDormant": false
+      }
+    }
+  ],
+  "tableMapping": {
+    "ParentTasks": "tbl_7d0d72f2b6afd4eb",
+    "SubTasks": "tbl_d1f07e6b3e2f62c8",
+    "MainTasks": "tbl_kxYzqFOi_1764896001838",
+    "TaskViewMeta": "tbl_2ae5e6c8f99b97b4",
+    "DomLayoutInstructions": "tbl_63740ccabb80826c"
+  },
+  "ownerIdentifier": "Visual Storage Demo",
+  "signature": "45S0p94mTkjHGv1JEupVVUyqkD7w5CmFCd2qM1mQc1Y=",
+  "license": {
+    "licenseType": "Demo",
+    "licensedTo": "EntityCrypt Team",
+    "issuedAt": "2025-12-05T00:53:21.86411+00:00",
+    "terms": {}
+  }
+}

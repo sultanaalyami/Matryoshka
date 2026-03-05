@@ -1,0 +1,61 @@
+﻿<CascadingAuthenticationState>
+    <AppInitializer>
+        <Router AppAssembly="@typeof(App).Assembly" NotFoundPage="typeof(Pages.NotFound)">
+            <Found Context="routeData">
+                <AuthorizeRouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)">
+                    <NotAuthorized>
+                        @if (context.User.Identity?.IsAuthenticated != true)
+                        {
+                            <RedirectToLogin />
+                        }
+                        else
+                        {
+                            <div class="unauthorized-page">
+                                <h2>🚫 غير مصرح</h2>
+                                <p>ليس لديك صلاحية للوصول إلى هذه الصفحة</p>
+                                <a href="/" class="btn btn-primary">العودة للرئيسية</a>
+                            </div>
+                        }
+                    </NotAuthorized>
+                </AuthorizeRouteView>
+                <FocusOnNavigate RouteData="@routeData" Selector="h1" />
+            </Found>
+        </Router>
+    </AppInitializer>
+</CascadingAuthenticationState>
+
+<style>
+    .unauthorized-page {
+        max-width: 600px;
+        margin: 4rem auto;
+        padding: 2rem;
+        text-align: center;
+    }
+
+    .unauthorized-page h2 {
+        font-size: 2rem;
+        color: #dc3545;
+        margin-bottom: 1rem;
+    }
+
+    .unauthorized-page p {
+        color: #666;
+        margin-bottom: 2rem;
+    }
+
+    .btn {
+        padding: 0.75rem 1.5rem;
+        border-radius: 5px;
+        text-decoration: none;
+        transition: all 0.3s;
+    }
+
+    .btn-primary {
+        background: #667eea;
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: #5568d3;
+    }
+</style>

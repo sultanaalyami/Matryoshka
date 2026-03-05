@@ -15,5 +15,6 @@
   <Project Path="X:/source/repos/Matryoshka/Matryoshka.csproj" />
   <Project Path="X:/source/repos/Matryoshka/samples/VisualStorage/VisualStorage.csproj" />
   <Project Path="X:/source/repos/Matryoshka/src/EntityCrypt.EFCore/EntityCrypt.EFCore.csproj" />
+  <Project Path="../WebApplicationUseMatLib/WebApplicationUseMatLib.csproj" Id="b65a22dd-6a2d-4c03-b365-531f8bb713c4" />
   <Project Path="src/Cepha.IdentityServer/Cepha.IdentityServer.csproj" />
 </Solution>

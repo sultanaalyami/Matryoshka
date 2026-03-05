@@ -1,13 +1,16 @@
 using Cepha.IdentityServer.Models;
 using EntityCrypt.EFCore.Context;
+using WasmMvcRuntime.Identity.Models;
 
 namespace Cepha.IdentityServer.Stores;
 
 /// <summary>
 /// EF Core DbContext for Cepha.IdentityServer with EntityCrypt transparent encryption.
+/// Integrates both OAuth2/OIDC entities and Microsoft.Identity-compatible User/Role management.
 /// </summary>
 public class IdentityServerDbContext : DbContext
 {
+    // === OAuth2/OIDC entities ===
     public DbSet<OAuthClient> Clients => Set<OAuthClient>();
     public DbSet<OAuthScope> Scopes => Set<OAuthScope>();
     public DbSet<AuthorizationCode> AuthorizationCodes => Set<AuthorizationCode>();
@@ -18,6 +21,14 @@ public class IdentityServerDbContext : DbContext
     public DbSet<RecoveryCode> RecoveryCodes => Set<RecoveryCode>();
     public DbSet<AuditEntry> AuditEntries => Set<AuditEntry>();
     public DbSet<IssuedCertificate> IssuedCertificates => Set<IssuedCertificate>();
+
+    // === Identity entities (Microsoft.Identity-compatible) ===
+    public DbSet<User> Users => Set<User>();
+    public DbSet<Role> Roles => Set<Role>();
+    public DbSet<UserRole> UserRoles => Set<UserRole>();
+    public DbSet<UserClaim> UserClaims => Set<UserClaim>();
+    public DbSet<RoleClaim> RoleClaims => Set<RoleClaim>();
+    public DbSet<UserToken> UserTokens => Set<UserToken>();
 
     public IdentityServerDbContext(DbContextOptions<IdentityServerDbContext> options)
         : base(options) { }
@@ -93,6 +104,52 @@ public class IdentityServerDbContext : DbContext
         });
 
         SeedStandardScopes(modelBuilder);
+
+        ConfigureIdentityModels(modelBuilder);
+    }
+
+    private static void ConfigureIdentityModels(ModelBuilder modelBuilder)
+    {
+        // === User ===
+        modelBuilder.Entity<User>(e =>
+        {
+            e.HasIndex(u => u.NormalizedUserName).IsUnique();
+            e.HasIndex(u => u.NormalizedEmail).IsUnique();
+            e.HasIndex(u => u.IsActive);
+        });
+
+        // === Role ===
+        modelBuilder.Entity<Role>(e =>
+        {
+            e.HasIndex(r => r.NormalizedName).IsUnique();
+        });
+
+        // === UserRole ===
+        modelBuilder.Entity<UserRole>(e =>
+        {
+            e.HasKey(ur => new { ur.UserId, ur.RoleId });
+            e.HasOne(ur => ur.User).WithMany(u => u.UserRoles).HasForeignKey(ur => ur.UserId);
+            e.HasOne(ur => ur.Role).WithMany(r => r.UserRoles).HasForeignKey(ur => ur.RoleId);
+        });
+
+        // === UserClaim ===
+        modelBuilder.Entity<UserClaim>(e =>
+        {
+            e.HasOne(uc => uc.User).WithMany(u => u.UserClaims).HasForeignKey(uc => uc.UserId);
+        });
+
+        // === RoleClaim ===
+        modelBuilder.Entity<RoleClaim>(e =>
+        {
+            e.HasOne(rc => rc.Role).WithMany(r => r.RoleClaims).HasForeignKey(rc => rc.RoleId);
+        });
+
+        // === UserToken ===
+        modelBuilder.Entity<UserToken>(e =>
+        {
+            e.HasKey(ut => new { ut.UserId, ut.LoginProvider, ut.Name });
+            e.HasOne(ut => ut.User).WithMany(u => u.UserTokens).HasForeignKey(ut => ut.UserId);
+        });
     }
 
     private static void SeedStandardScopes(ModelBuilder modelBuilder)

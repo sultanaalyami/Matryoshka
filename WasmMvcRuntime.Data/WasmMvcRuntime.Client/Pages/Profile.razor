@@ -1,0 +1,299 @@
+﻿@page "/account/profile"
+@using WasmMvcRuntime.Client.Services
+@using WasmMvcRuntime.Identity.ViewModels
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize]
+@inject AccountApiService AccountApi
+@inject NavigationManager Navigation
+
+<PageTitle>الملف الشخصي</PageTitle>
+
+<div class="profile-page">
+    @if (isLoading)
+    {
+        <div class="loading-container">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">جاري التحميل...</span>
+            </div>
+            <p>جاري تحميل البيانات...</p>
+        </div>
+    }
+    else if (profile != null)
+    {
+        <div class="profile-header">
+            <div class="avatar">
+                <span class="avatar-text">@GetInitials(profile.FullName)</span>
+            </div>
+            <div class="profile-info">
+                <h1>@profile.FullName</h1>
+                <p class="username">@@@profile.UserName</p>
+            </div>
+        </div>
+
+        <div class="profile-content">
+            <div class="info-card">
+                <h3>📧 معلومات الاتصال</h3>
+                <div class="info-row">
+                    <span class="label">البريد:</span>
+                    <span class="value">
+                        @profile.Email
+                        @if (profile.EmailConfirmed)
+                        {
+                            <span class="badge bg-success">✓</span>
+                        }
+                    </span>
+                </div>
+                @if (!string.IsNullOrEmpty(profile.PhoneNumber))
+                {
+                    <div class="info-row">
+                        <span class="label">الهاتف:</span>
+                        <span class="value">@profile.PhoneNumber</span>
+                    </div>
+                }
+            </div>
+
+            <div class="info-card">
+                <h3>🎭 الأدوار</h3>
+                <div class="roles">
+                    @foreach (var role in profile.Roles)
+                    {
+                        <span class="role-badge">@role</span>
+                    }
+                </div>
+            </div>
+
+            <div class="info-card">
+                <h3>📅 معلومات الحساب</h3>
+                <div class="info-row">
+                    <span class="label">تاريخ الإنشاء:</span>
+                    <span class="value">@profile.CreatedAt.ToString("yyyy/MM/dd")</span>
+                </div>
+                @if (profile.LastLoginAt.HasValue)
+                {
+                    <div class="info-row">
+                        <span class="label">آخر دخول:</span>
+                        <span class="value">@profile.LastLoginAt.Value.ToString("yyyy/MM/dd HH:mm")</span>
+                    </div>
+                }
+            </div>
+
+            <div class="actions">
+                <a href="/account/change-password" class="btn btn-primary">
+                    🔒 تغيير كلمة المرور
+                </a>
+                <a href="/account/settings" class="btn btn-secondary">
+                    ⚙️ الإعدادات
+                </a>
+            </div>
+        </div>
+    }
+    else if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="alert alert-danger">
+            <strong>خطأ:</strong> @errorMessage
+        </div>
+    }
+</div>
+
+@code {
+    private UserProfileViewModel? profile;
+    private bool isLoading = true;
+    private string? errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadProfileAsync();
+    }
+
+    private async Task LoadProfileAsync()
+    {
+        try
+        {
+            isLoading = true;
+            var result = await AccountApi.GetProfile();
+
+            if (result.Success && result.Profile != null)
+            {
+                profile = result.Profile;
+            }
+            else
+            {
+                errorMessage = result.Message ?? "فشل تحميل البيانات";
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"حدث خطأ: {ex.Message}";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private string GetInitials(string fullName)
+    {
+        if (string.IsNullOrEmpty(fullName)) return "؟";
+        
+        var parts = fullName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length >= 2)
+            return $"{parts[0][0]}{parts[1][0]}".ToUpper();
+        
+        return parts[0][0].ToString().ToUpper();
+    }
+}
+
+<style>
+    .profile-page {
+        max-width: 800px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+    }
+
+    .loading-container {
+        text-align: center;
+        padding: 3rem;
+    }
+
+    .profile-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 2rem;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .avatar {
+        width: 80px;
+        height: 80px;
+        background: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        font-weight: bold;
+        color: #667eea;
+        flex-shrink: 0;
+    }
+
+    .profile-info h1 {
+        margin: 0;
+        font-size: 1.8rem;
+    }
+
+    .username {
+        margin: 0.25rem 0 0;
+        opacity: 0.9;
+    }
+
+    .profile-content {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    .info-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .info-card h3 {
+        margin: 0 0 1rem;
+        color: #333;
+        font-size: 1.2rem;
+    }
+
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid #eee;
+    }
+
+    .info-row:last-child {
+        border-bottom: none;
+    }
+
+    .label {
+        font-weight: 600;
+        color: #555;
+    }
+
+    .value {
+        color: #333;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .badge {
+        font-size: 0.75rem;
+        padding: 0.25rem 0.5rem;
+    }
+
+    .roles {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .role-badge {
+        background: #667eea;
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-weight: 500;
+    }
+
+    .actions {
+        display: flex;
+        gap: 1rem;
+        margin-top: 1rem;
+    }
+
+    .btn {
+        flex: 1;
+        padding: 0.75rem;
+        border: none;
+        border-radius: 5px;
+        font-weight: 500;
+        text-decoration: none;
+        text-align: center;
+        transition: all 0.3s;
+    }
+
+    .btn-primary {
+        background: #667eea;
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: #5568d3;
+    }
+
+    .btn-secondary {
+        background: #6c757d;
+        color: white;
+    }
+
+    .btn-secondary:hover {
+        background: #5a6268;
+    }
+
+    @@media (max-width: 768px) {
+        .profile-header {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .actions {
+            flex-direction: column;
+        }
+    }
+</style>

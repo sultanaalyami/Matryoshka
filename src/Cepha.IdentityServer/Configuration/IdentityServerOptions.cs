@@ -71,6 +71,28 @@ public class IdentityServerOptions
     public int LoginRateLimitPerMinute { get; set; } = 10;
 
     /// <summary>
+    /// RSA key size for JWT signing and certificate issuance.
+    /// Financial-grade: 4096, Standard: 3072, Dev: 2048.
+    /// </summary>
+    public int RsaKeySize { get; set; } = 4096;
+
+    /// <summary>
+    /// Enable post-quantum cryptography (ML-KEM-768, ML-DSA) for token protection.
+    /// Requires .NET 10+ with PQC support.
+    /// </summary>
+    public bool UsePostQuantumCrypto { get; set; } = true;
+
+    /// <summary>
+    /// PBKDF2 iteration count for secret hashing (OWASP 2024: 600,000 minimum).
+    /// </summary>
+    public int Pbkdf2Iterations { get; set; } = 600_000;
+
+    /// <summary>
+    /// Key rotation interval in hours (0 = no auto-rotation).
+    /// </summary>
+    public int KeyRotationIntervalHours { get; set; } = 24;
+
+    /// <summary>
     /// Database connection string for identity server persistence.
     /// </summary>
     public string ConnectionString { get; set; } = "Data Source=cepha_identity.db";

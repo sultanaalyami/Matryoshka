@@ -40,22 +40,26 @@ public class CertificateAuthority : ICertificateAuthority
     private readonly IAuditStore _auditStore;
     private readonly MerkleKeyTree _merkleTree;
     private readonly IdentityServerOptions _options;
+    private readonly IIncidentNotifier? _incident;
 
     public CertificateAuthority(
         ICertificateStore certStore,
         IAuditStore auditStore,
-        IdentityServerOptions options)
+        IdentityServerOptions options,
+        MerkleKeyTree merkleTree,
+        IIncidentNotifier? incident = null)
     {
         _certStore = certStore;
         _auditStore = auditStore;
         _options = options;
-        _merkleTree = new MerkleKeyTree();
+        _merkleTree = merkleTree;
+        _incident = incident;
     }
 
     public async Task<IssuedCertificate> IssueCertificateAsync(CertificateRequest request, CancellationToken ct = default)
     {
-        // Generate key pair for the certificate
-        var rsa = System.Security.Cryptography.RSA.Create(2048);
+        // Generate key pair for the certificate (use configured key size)
+        var rsa = System.Security.Cryptography.RSA.Create(_options.RsaKeySize);
         var publicKeyPem = ExportPublicKeyPem(rsa);
 
         // Register in Merkle tree
@@ -116,6 +120,39 @@ public class CertificateAuthority : ICertificateAuthority
             var consensus = _merkleTree.VerifyConsensus();
             var currentRoot = consensus.RootHash != null ? Convert.ToBase64String(consensus.RootHash) : null;
             merkleValid = consensus.IsValid && currentRoot == cert.MerkleRootHash;
+
+            if (!merkleValid)
+            {
+                // AUTO-REVOKE: Merkle tampering detected — revoke this certificate
+                await _certStore.RevokeAsync(certificateId, "AUTO-REVOKED: Merkle tree tampering detected", ct);
+
+                await _auditStore.AppendAsync(new AuditEntry
+                {
+                    EventType = "merkle_tampering_detected",
+                    SubjectId = cert.IssuedTo,
+                    Success = false,
+                    Details = $"cert={certificateId} stored_root={cert.MerkleRootHash} current_root={currentRoot} consensus_valid={consensus.IsValid}"
+                }, ct);
+
+                // Auto-revoke ALL certificates sharing this compromised root
+                await AutoRevokeCompromisedCertificatesAsync(cert.MerkleRootHash, certificateId, ct);
+
+                // Fire critical incident
+                if (_incident != null)
+                {
+                    await _incident.NotifyAsync(new SecurityIncident
+                    {
+                        Type = "merkle_tampering",
+                        Severity = IncidentSeverity.Critical,
+                        Title = "Merkle Tree Tampering Detected",
+                        Description = $"Certificate {certificateId} (issued to {cert.IssuedTo}) failed Merkle proof validation. " +
+                                      $"Stored root: {cert.MerkleRootHash?[..20]}... Current root: {currentRoot?[..20]}...",
+                        AffectedResource = $"cert:{certificateId}",
+                        RemediationAction = "All certificates with matching root hash auto-revoked",
+                        AutoRemediated = true
+                    }, ct);
+                }
+            }
         }
 
         return new CertificateValidationResult
@@ -123,8 +160,45 @@ public class CertificateAuthority : ICertificateAuthority
             IsValid = merkleValid,
             Certificate = cert,
             MerkleProofValid = merkleValid,
-            Reason = merkleValid ? null : "Merkle proof invalid — possible key tree tampering"
+            Reason = merkleValid ? null : "Merkle proof invalid — certificate auto-revoked due to key tree tampering"
         };
+    }
+
+    /// <summary>
+    /// Auto-revoke all active certificates that share the same compromised Merkle root hash.
+    /// </summary>
+    private async Task AutoRevokeCompromisedCertificatesAsync(string compromisedRoot, string excludeId, CancellationToken ct)
+    {
+        try
+        {
+            var db = (_certStore as EfCertificateStore)?.GetDbContext();
+            if (db == null) return;
+
+            var compromised = await db.IssuedCertificates
+                .Where(c => c.MerkleRootHash == compromisedRoot
+                         && c.CertificateId != excludeId
+                         && !c.RevokedAt.HasValue)
+                .ToListAsync(ct);
+
+            foreach (var c in compromised)
+            {
+                c.RevokedAt = DateTime.UtcNow;
+                c.RevocationReason = "AUTO-REVOKED: Merkle root compromised — sibling certificate failed validation";
+            }
+
+            if (compromised.Count > 0)
+            {
+                await db.SaveChangesAsync(ct);
+
+                await _auditStore.AppendAsync(new AuditEntry
+                {
+                    EventType = "mass_certificate_revocation",
+                    Success = false,
+                    Details = $"root={compromisedRoot} revoked_count={compromised.Count} ids={string.Join(",", compromised.Select(c => c.CertificateId))}"
+                }, ct);
+            }
+        }
+        catch { /* auto-revoke is best-effort — log failure but don't crash */ }
     }
 
     public async Task RevokeCertificateAsync(string certificateId, string reason, CancellationToken ct = default)

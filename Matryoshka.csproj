@@ -1,0 +1,87 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- استبعاد ملفات الدراسة من البناء -->
+    <Compile Remove="BenchmarkDotNet.Artifacts\**" />
+    <Compile Remove="Matryoshka Stady`s &amp; Doc\**" />
+    <Compile Remove="samples\EntityCrypt.Benchmarks\**" />
+    <Compile Remove="samples\VisualStorage\**" />
+    <Compile Remove="src\EntityCrypt.Core\**" />
+    <Compile Remove="src\EntityCrypt.EFCore\**" />
+    <Compile Remove="tests\EntityCrypt.Tests\**" />
+    <Compile Remove="WasmMvcRuntime.Data\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Remove="BenchmarkDotNet.Artifacts\**" />
+    <EmbeddedResource Remove="Matryoshka Stady`s &amp; Doc\**" />
+    <EmbeddedResource Remove="samples\EntityCrypt.Benchmarks\**" />
+    <EmbeddedResource Remove="samples\VisualStorage\**" />
+    <EmbeddedResource Remove="src\EntityCrypt.Core\**" />
+    <EmbeddedResource Remove="src\EntityCrypt.EFCore\**" />
+    <EmbeddedResource Remove="tests\EntityCrypt.Tests\**" />
+    <EmbeddedResource Remove="WasmMvcRuntime.Data\**" />
+    <None Remove="BenchmarkDotNet.Artifacts\**" />
+    <None Remove="Matryoshka Stady`s &amp; Doc\**" />
+    <None Remove="samples\EntityCrypt.Benchmarks\**" />
+    <None Remove="samples\VisualStorage\**" />
+    <None Remove="src\EntityCrypt.Core\**" />
+    <None Remove="src\EntityCrypt.EFCore\**" />
+    <None Remove="tests\EntityCrypt.Tests\**" />
+    <None Remove="WasmMvcRuntime.Data\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Remove="docs\examples\FullSchemaEncryption.cs" />
+    <Compile Remove="docs\examples\WasmMvcRuntime.Integration.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="WasmMvcRuntime.Data\Gateway.API\Controllers\GatewayController.cs" />
+    <Compile Include="WasmMvcRuntime.Data\Gateway.API\Controllers\SseController.cs" />
+    <Compile Include="WasmMvcRuntime.Data\Gateway.API\Services\BackendProxyService.cs" />
+    <Compile Include="WasmMvcRuntime.Data\Gateway.API\Services\GatewayOrchestrator.cs" />
+    <Compile Include="WasmMvcRuntime.Data\Gateway.API\Services\IBackendProxyService.cs" />
+    <Compile Include="WasmMvcRuntime.Data\Gateway.API\Services\ICacheService.cs" />
+    <Compile Include="WasmMvcRuntime.Data\Gateway.API\Services\IGatewayOrchestrator.cs" />
+    <Compile Include="WasmMvcRuntime.Data\Gateway.API\Services\ISseConnectionManager.cs" />
+    <Compile Include="WasmMvcRuntime.Data\Gateway.API\Services\MemoryCacheService.cs" />
+    <Compile Include="WasmMvcRuntime.Data\Gateway.API\Services\SseConnectionManager.cs" />
+    <Compile Include="WasmMvcRuntime.Data\Gateway.Shared\Constants\GatewayConstants.cs" />
+    <Compile Include="WasmMvcRuntime.Data\Gateway.Shared\Models\GatewayRequest.cs" />
+    <Compile Include="WasmMvcRuntime.Data\Gateway.Shared\Models\GatewayResponse.cs" />
+    <Compile Include="WasmMvcRuntime.Data\Gateway.Shared\Models\SseMessage.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Fakes Include="docs\examples\FullSchemaEncryption.cs" />
+    <Fakes Include="docs\examples\WasmMvcRuntime.Integration.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="src\" />
+    <Folder Include="tests\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components" Version="10.0.1" />
+    <PackageReference Include="Microsoft.AspNetCore.JsonPatch.SystemTextJson" Version="10.0.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 🔥 EntityCrypt.Core Reference (existing) -->
+    <Reference Include="EntityCrypt.Core">
+      <HintPath>src\EntityCrypt.Core\obj\Debug\net10.0\ref\EntityCrypt.Core.dll</HintPath>
+    </Reference>
+    
+    <!-- 🔥 EntityCrypt.EFCore Project Reference (NEW) -->
+    <ProjectReference Include="src\EntityCrypt.EFCore\EntityCrypt.EFCore.csproj" />
+  </ItemGroup>
+
+</Project>

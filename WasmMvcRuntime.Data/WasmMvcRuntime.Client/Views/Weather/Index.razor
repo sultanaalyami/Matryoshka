@@ -1,0 +1,85 @@
+﻿@using WasmMvcRuntime.Abstractions.Views
+@using WasmMvcRuntime.Client.Models
+@inherits RazorViewBase<WeatherViewModel>
+
+<div class="weather-view">
+    <h1>Weather Information</h1>
+    
+    @if (Model != null)
+    {
+        <div class="card">
+            <div class="card-header">
+                <h2>@Model.City</h2>
+                <p class="date">@Model.Date.ToString("dddd, MMMM dd, yyyy")</p>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="weather-info">
+                            <h3>@Model.Temperature°C</h3>
+                            <p class="condition">@Model.Condition</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="weather-details">
+                            <p><strong>Humidity:</strong> @Model.Humidity%</p>
+                            <p><strong>Wind Speed:</strong> @Model.WindSpeed km/h</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-warning">
+            <p>No weather data available.</p>
+        </div>
+    }
+</div>
+
+<style>
+    .weather-view {
+        padding: 20px;
+    }
+    
+    .card {
+        margin: 20px 0;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+    
+    .card-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 20px;
+    }
+    
+    .card-header h2 {
+        margin: 0;
+        font-size: 2rem;
+    }
+    
+    .date {
+        margin: 5px 0 0 0;
+        opacity: 0.9;
+    }
+    
+    .weather-info h3 {
+        font-size: 3rem;
+        margin: 0;
+    }
+    
+    .condition {
+        font-size: 1.5rem;
+        margin: 10px 0;
+    }
+    
+    .weather-details {
+        padding: 20px;
+    }
+    
+    .weather-details p {
+        margin: 10px 0;
+        font-size: 1.1rem;
+    }
+</style>

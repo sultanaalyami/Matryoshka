@@ -1,0 +1,598 @@
+﻿@page "/examples/authorization"
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@inject AuthenticationStateProvider AuthStateProvider
+
+<PageTitle>أمثلة على الصلاحيات</PageTitle>
+
+<div class="examples-container">
+    <div class="header">
+        <h1>📚 أمثلة واقعية على استخدام نظام الصلاحيات</h1>
+        <p class="subtitle">تعلم كيفية استخدام نظام الهوية والصلاحيات في تطبيقك</p>
+    </div>
+
+    <!-- Current User Info -->
+    <AuthorizeView Context="auth">
+        <Authorized>
+            <div class="info-card success">
+                <h3>✅ أنت مسجل دخول</h3>
+                <p><strong>الاسم:</strong> @auth.User.Identity?.Name</p>
+                <p><strong>الأدوار:</strong> @string.Join(", ", GetUserRoles(auth.User))</p>
+            </div>
+        </Authorized>
+        <NotAuthorized>
+            <div class="info-card warning">
+                <h3>⚠️ غير مسجل دخول</h3>
+                <p>قم بتسجيل الدخول لرؤية المحتوى المحمي</p>
+                <a href="/account/login" class="btn btn-primary">تسجيل الدخول</a>
+            </div>
+        </NotAuthorized>
+    </AuthorizeView>
+
+    <!-- Example 1: Basic Authorization -->
+    <div class="example-section">
+        <h2>1️⃣ حماية محتوى أساسية (مصرح فقط)</h2>
+        <div class="code-example">
+            <pre><code>&lt;AuthorizeView&gt;
+    &lt;Authorized&gt;
+        محتوى للمستخدمين المصرح لهم فقط
+    &lt;/Authorized&gt;
+    &lt;NotAuthorized&gt;
+        الرجاء تسجيل الدخول
+    &lt;/NotAuthorized&gt;
+&lt;/AuthorizeView&gt;</code></pre>
+        </div>
+
+        <div class="live-demo">
+            <h4>📺 المعاينة المباشرة:</h4>
+            <AuthorizeView Context="demo1">
+                <Authorized>
+                    <div class="demo-content authorized">
+                        <p>✅ مرحباً @demo1.User.Identity?.Name! يمكنك رؤية هذا المحتوى لأنك مسجل دخول.</p>
+                    </div>
+                </Authorized>
+                <NotAuthorized>
+                    <div class="demo-content not-authorized">
+                        <p>❌ لا يمكنك رؤية المحتوى المحمي. الرجاء <a href="/account/login">تسجيل الدخول</a>.</p>
+                    </div>
+                </NotAuthorized>
+            </AuthorizeView>
+        </div>
+    </div>
+
+    <!-- Example 2: Role-Based Authorization -->
+    <div class="example-section">
+        <h2>2️⃣ حماية حسب الدور</h2>
+        <div class="code-example">
+            <pre><code>&lt;AuthorizeView Roles="Admin"&gt;
+    &lt;Authorized&gt;
+        محتوى المدراء فقط
+    &lt;/Authorized&gt;
+    &lt;NotAuthorized&gt;
+        غير مصرح - يتطلب دور Admin
+    &lt;/NotAuthorized&gt;
+&lt;/AuthorizeView&gt;</code></pre>
+        </div>
+
+        <div class="live-demo">
+            <h4>📺 معاينة محتوى المدير:</h4>
+            <AuthorizeView Roles="Admin" Context="demo2">
+                <Authorized>
+                    <div class="demo-content admin">
+                        <p>👑 أهلاً أيها المدير! لديك صلاحيات كاملة على النظام.</p>
+                        <ul>
+                            <li>✓ إدارة المستخدمين</li>
+                            <li>✓ تعديل الإعدادات</li>
+                            <li>✓ الوصول لجميع الصفحات</li>
+                        </ul>
+                    </div>
+                </Authorized>
+                <NotAuthorized>
+                    <div class="demo-content not-authorized">
+                        <p>🚫 هذا المحتوى مخصص للمدراء فقط.</p>
+                    </div>
+                </NotAuthorized>
+            </AuthorizeView>
+        </div>
+    </div>
+
+    <!-- Example 3: Multiple Roles -->
+    <div class="example-section">
+        <h2>3️⃣ حماية لعدة أدوار</h2>
+        <div class="code-example">
+            <pre><code>&lt;AuthorizeView Roles="Admin,Moderator"&gt;
+    &lt;Authorized&gt;
+        محتوى للمدراء والمشرفين
+    &lt;/Authorized&gt;
+&lt;/AuthorizeView&gt;</code></pre>
+        </div>
+
+        <div class="live-demo">
+            <h4>📺 معاينة محتوى الإشراف:</h4>
+            <AuthorizeView Roles="Admin,Moderator" Context="demo3">
+                <Authorized>
+                    <div class="demo-content moderator">
+                        <p>🛡️ محتوى الإشراف - متاح للمدراء والمشرفين</p>
+                        <p>يمكنك مراجعة المحتوى وإدارة المستخدمين الأساسية.</p>
+                    </div>
+                </Authorized>
+                <NotAuthorized>
+                    <div class="demo-content not-authorized">
+                        <p>🚫 يتطلب دور Admin أو Moderator.</p>
+                    </div>
+                </NotAuthorized>
+            </AuthorizeView>
+        </div>
+    </div>
+
+    <!-- Example 4: Page-Level Protection -->
+    <div class="example-section">
+        <h2>4️⃣ حماية صفحة كاملة</h2>
+        <div class="code-example">
+            <pre><code>@@page "/admin/dashboard"
+@@attribute [Authorize(Roles = "Admin")]
+
+&lt;h1&gt;لوحة تحكم المدير&lt;/h1&gt;</code></pre>
+        </div>
+
+        <div class="info-box">
+            <p>💡 عند استخدام <code>@@attribute [Authorize]</code>، سيتم إعادة توجيه المستخدم غير المصرح له تلقائياً إلى صفحة تسجيل الدخول.</p>
+        </div>
+
+        <div class="live-demo">
+            <h4>📺 تجربة الصفحات المحمية:</h4>
+            <div class="protected-pages">
+                <a href="/dashboard" class="page-link">
+                    <span class="page-icon">🏠</span>
+                    <span class="page-name">لوحة التحكم</span>
+                    <span class="badge user">مستخدم</span>
+                </a>
+                <a href="/admin/users" class="page-link">
+                    <span class="page-icon">👥</span>
+                    <span class="page-name">إدارة المستخدمين</span>
+                    <span class="badge admin">مدير فقط</span>
+                </a>
+                <a href="/admin/permissions" class="page-link">
+                    <span class="page-icon">🔐</span>
+                    <span class="page-name">إدارة الصلاحيات</span>
+                    <span class="badge admin">مدير فقط</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Example 5: Code-Based Authorization -->
+    <div class="example-section">
+        <h2>5️⃣ التحقق من الصلاحية في الكود</h2>
+        <div class="live-demo">
+            <h4>📺 اختبار التحقق من الدور:</h4>
+            <button class="btn btn-test" @onclick="CheckAdminRole">
+                اختبر إذا كنت مدير
+            </button>
+            @if (_roleCheckResult != null)
+            {
+                <div class="result-box @(_isAdmin ? "success" : "warning")">
+                    @_roleCheckResult
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Example 6: Real-World Scenarios -->
+    <div class="example-section">
+        <h2>6️⃣ سيناريوهات واقعية</h2>
+        
+        <div class="scenarios-grid">
+            <!-- Scenario 1: Admin Panel -->
+            <div class="scenario-card">
+                <h3>🎛️ لوحة تحكم المدير</h3>
+                <p><strong>المتطلب:</strong> دور Admin</p>
+                <ul>
+                    <li>عرض جميع المستخدمين</li>
+                    <li>تعديل الصلاحيات</li>
+                    <li>حذف المستخدمين</li>
+                    <li>عرض التقارير</li>
+                </ul>
+                <AuthorizeView Roles="Admin" Context="scenario1">
+                    <Authorized>
+                        <a href="/admin/users" class="scenario-btn">الذهاب للوحة التحكم →</a>
+                    </Authorized>
+                    <NotAuthorized>
+                        <span class="scenario-locked">🔒 مقفل - يتطلب دور Admin</span>
+                    </NotAuthorized>
+                </AuthorizeView>
+            </div>
+
+            <!-- Scenario 2: Content Moderation -->
+            <div class="scenario-card">
+                <h3>🛡️ إدارة المحتوى</h3>
+                <p><strong>المتطلب:</strong> Admin أو Moderator</p>
+                <ul>
+                    <li>مراجعة التعليقات</li>
+                    <li>الموافقة على المنشورات</li>
+                    <li>حذف المحتوى غير اللائق</li>
+                </ul>
+                <AuthorizeView Roles="Admin,Moderator" Context="scenario2">
+                    <Authorized>
+                        <button class="scenario-btn" disabled>قريباً</button>
+                    </Authorized>
+                    <NotAuthorized>
+                        <span class="scenario-locked">🔒 مقفل - يتطلب دور Moderator</span>
+                    </NotAuthorized>
+                </AuthorizeView>
+            </div>
+
+            <!-- Scenario 3: User Profile -->
+            <div class="scenario-card">
+                <h3>👤 الملف الشخصي</h3>
+                <p><strong>المتطلب:</strong> تسجيل دخول</p>
+                <ul>
+                    <li>عرض المعلومات الشخصية</li>
+                    <li>تعديل البيانات</li>
+                    <li>تغيير كلمة المرور</li>
+                </ul>
+                <AuthorizeView Context="scenario3">
+                    <Authorized>
+                        <a href="/account/profile" class="scenario-btn">الذهاب للملف الشخصي →</a>
+                    </Authorized>
+                    <NotAuthorized>
+                        <a href="/account/login" class="scenario-btn">تسجيل الدخول</a>
+                    </NotAuthorized>
+                </AuthorizeView>
+            </div>
+
+            <!-- Scenario 4: Public Content -->
+            <div class="scenario-card">
+                <h3>🌐 محتوى عام</h3>
+                <p><strong>المتطلب:</strong> لا يوجد</p>
+                <ul>
+                    <li>عرض الصفحة الرئيسية</li>
+                    <li>قراءة المقالات</li>
+                    <li>البحث في الموقع</li>
+                </ul>
+                <a href="/" class="scenario-btn">الصفحة الرئيسية →</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private bool _isAdmin = false;
+    private string? _roleCheckResult;
+
+    [CascadingParameter]
+    private Task<AuthenticationState>? AuthState { get; set; }
+
+    private List<string> GetUserRoles(System.Security.Claims.ClaimsPrincipal user)
+    {
+        return user.FindAll(System.Security.Claims.ClaimTypes.Role)
+            .Select(c => c.Value)
+            .ToList();
+    }
+
+    private async Task CheckAdminRole()
+    {
+        if (AuthState == null)
+        {
+            _roleCheckResult = "❌ لم يتم العثور على حالة المصادقة";
+            return;
+        }
+
+        var state = await AuthState;
+        _isAdmin = state.User.IsInRole("Admin");
+
+        if (_isAdmin)
+        {
+            _roleCheckResult = "✅ نعم! أنت مدير ولديك صلاحيات كاملة.";
+        }
+        else if (state.User.Identity?.IsAuthenticated == true)
+        {
+            var roles = GetUserRoles(state.User);
+            _roleCheckResult = $"❌ لا، أنت لست مدير. أدوارك الحالية: {string.Join(", ", roles)}";
+        }
+        else
+        {
+            _roleCheckResult = "⚠️ لم تسجل دخول بعد";
+        }
+    }
+}
+
+<style>
+    .examples-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    .header {
+        text-align: center;
+        padding: 40px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 15px;
+        margin-bottom: 40px;
+    }
+
+    .header h1 {
+        margin: 0 0 10px 0;
+        font-size: 2.5rem;
+    }
+
+    .subtitle {
+        margin: 0;
+        opacity: 0.9;
+        font-size: 1.1rem;
+    }
+
+    .info-card {
+        padding: 20px;
+        border-radius: 10px;
+        margin-bottom: 30px;
+    }
+
+    .info-card.success {
+        background: #d4edda;
+        border: 1px solid #c3e6cb;
+        color: #155724;
+    }
+
+    .info-card.warning {
+        background: #fff3cd;
+        border: 1px solid #ffeeba;
+        color: #856404;
+    }
+
+    .info-card h3 {
+        margin: 0 0 10px 0;
+    }
+
+    .info-card p {
+        margin: 5px 0;
+    }
+
+    .example-section {
+        background: white;
+        padding: 30px;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        margin-bottom: 30px;
+    }
+
+    .example-section h2 {
+        margin: 0 0 20px 0;
+        color: #333;
+    }
+
+    .code-example {
+        background: #2d2d2d;
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        overflow-x: auto;
+    }
+
+    .code-example pre {
+        margin: 0;
+    }
+
+    .code-example code {
+        color: #fff;
+        font-family: 'Courier New', monospace;
+        font-size: 0.9rem;
+        line-height: 1.6;
+    }
+
+    .live-demo {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 8px;
+        border-right: 4px solid #667eea;
+    }
+
+    .live-demo h4 {
+        margin: 0 0 15px 0;
+        color: #333;
+    }
+
+    .demo-content {
+        padding: 15px;
+        border-radius: 6px;
+    }
+
+    .demo-content.authorized {
+        background: #d4edda;
+        color: #155724;
+    }
+
+    .demo-content.not-authorized {
+        background: #f8d7da;
+        color: #721c24;
+    }
+
+    .demo-content.admin {
+        background: #fff3cd;
+        color: #856404;
+    }
+
+    .demo-content.moderator {
+        background: #d1ecf1;
+        color: #0c5460;
+    }
+
+    .demo-content ul {
+        margin: 10px 0;
+        padding-right: 20px;
+    }
+
+    .info-box {
+        background: #e7f3ff;
+        border: 1px solid #b3d9ff;
+        color: #004085;
+        padding: 15px;
+        border-radius: 8px;
+        margin: 15px 0;
+    }
+
+    .info-box code {
+        background: #d1ecf7;
+        padding: 2px 6px;
+        border-radius: 3px;
+        font-family: monospace;
+    }
+
+    .protected-pages {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .page-link {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 15px;
+        background: white;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        text-decoration: none;
+        color: #333;
+        transition: all 0.2s;
+    }
+
+    .page-link:hover {
+        border-color: #667eea;
+        background: #f8f9fa;
+    }
+
+    .page-icon {
+        font-size: 1.5rem;
+    }
+
+    .page-name {
+        flex: 1;
+        font-weight: 500;
+    }
+
+    .badge {
+        padding: 4px 12px;
+        border-radius: 12px;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+
+    .badge.user {
+        background: #d4edda;
+        color: #155724;
+    }
+
+    .badge.admin {
+        background: #fff3cd;
+        color: #856404;
+    }
+
+    .btn-test {
+        padding: 10px 20px;
+        background: #667eea;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 500;
+    }
+
+    .btn-test:hover {
+        background: #5568d3;
+    }
+
+    .result-box {
+        padding: 15px;
+        border-radius: 8px;
+        margin-top: 15px;
+    }
+
+    .result-box.success {
+        background: #d4edda;
+        color: #155724;
+    }
+
+    .result-box.warning {
+        background: #fff3cd;
+        color: #856404;
+    }
+
+    .scenarios-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 20px;
+    }
+
+    .scenario-card {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 10px;
+        border-top: 4px solid #667eea;
+    }
+
+    .scenario-card h3 {
+        margin: 0 0 10px 0;
+        color: #333;
+    }
+
+    .scenario-card p {
+        margin: 10px 0;
+        color: #666;
+        font-size: 0.9rem;
+    }
+
+    .scenario-card ul {
+        margin: 15px 0;
+        padding-right: 20px;
+        font-size: 0.9rem;
+        color: #666;
+    }
+
+    .scenario-btn {
+        display: inline-block;
+        padding: 8px 16px;
+        background: #667eea;
+        color: white;
+        text-decoration: none;
+        border-radius: 6px;
+        font-size: 0.9rem;
+        margin-top: 10px;
+        border: none;
+        cursor: pointer;
+    }
+
+    .scenario-btn:hover:not(:disabled) {
+        background: #5568d3;
+    }
+
+    .scenario-locked {
+        display: inline-block;
+        padding: 8px 16px;
+        background: #e9ecef;
+        color: #666;
+        border-radius: 6px;
+        font-size: 0.85rem;
+        margin-top: 10px;
+    }
+
+    .btn {
+        display: inline-block;
+        padding: 8px 20px;
+        text-decoration: none;
+        border-radius: 6px;
+        font-weight: 500;
+        margin-top: 10px;
+    }
+
+    .btn-primary {
+        background: #667eea;
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: #5568d3;
+    }
+</style>

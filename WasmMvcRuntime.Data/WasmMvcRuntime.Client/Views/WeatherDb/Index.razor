@@ -1,0 +1,165 @@
+﻿@using WasmMvcRuntime.Abstractions.Views
+@using WasmMvcRuntime.Client.Models
+@inherits RazorViewBase<List<WeatherViewModel>>
+
+<div class="weatherdb-view">
+    <div class="header">
+        <h1>@ViewData?["Title"]</h1>
+        <p class="subtitle">عدد السجلات: @ViewData?["Count"]</p>
+    </div>
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="weather-grid">
+            @foreach (var weather in Model)
+            {
+                <div class="weather-card">
+                    <div class="card-header">
+                        <h3>@weather.City</h3>
+                        <span class="date">@weather.Date.ToString("dd/MM/yyyy HH:mm")</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="temperature">
+                            <span class="temp-value">@weather.Temperature°C</span>
+                            <span class="condition">@weather.Condition</span>
+                        </div>
+                        <div class="details">
+                            <div class="detail-item">
+                                <span class="icon">💧</span>
+                                <span>@weather.Humidity%</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="icon">💨</span>
+                                <span>@weather.WindSpeed km/h</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="empty-state">
+            <p>😔 لا توجد بيانات متاحة</p>
+        </div>
+    }
+</div>
+
+<style>
+    .weatherdb-view {
+        padding: 20px;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .header {
+        text-align: center;
+        margin-bottom: 30px;
+        padding: 20px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 10px;
+    }
+
+    .header h1 {
+        margin: 0;
+        font-size: 2.5rem;
+    }
+
+    .subtitle {
+        margin: 10px 0 0 0;
+        font-size: 1.1rem;
+        opacity: 0.9;
+    }
+
+    .weather-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 20px;
+        margin-top: 20px;
+    }
+
+    .weather-card {
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        overflow: hidden;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .weather-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 12px rgba(0,0,0,0.15);
+    }
+
+    .card-header {
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        padding: 15px;
+        border-bottom: 1px solid #e0e0e0;
+    }
+
+    .card-header h3 {
+        margin: 0 0 5px 0;
+        color: #333;
+        font-size: 1.3rem;
+    }
+
+    .date {
+        font-size: 0.9rem;
+        color: #666;
+    }
+
+    .card-body {
+        padding: 20px;
+    }
+
+    .temperature {
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+    .temp-value {
+        display: block;
+        font-size: 3rem;
+        font-weight: bold;
+        color: #667eea;
+    }
+
+    .condition {
+        display: block;
+        font-size: 1.2rem;
+        color: #666;
+        margin-top: 5px;
+    }
+
+    .details {
+        display: flex;
+        justify-content: space-around;
+        padding-top: 15px;
+        border-top: 1px solid #f0f0f0;
+    }
+
+    .detail-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .icon {
+        font-size: 1.5rem;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        background: #f8f9fa;
+        border-radius: 10px;
+        margin-top: 20px;
+    }
+
+    .empty-state p {
+        font-size: 1.5rem;
+        color: #666;
+    }
+</style>

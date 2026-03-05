@@ -1,0 +1,174 @@
+﻿@model FierWaller.Models.MonitorSettings
+@{
+    ViewData["Title"] = "الإعدادات";
+}
+
+<div class="settings-container">
+    <!-- Header -->
+    <div class="page-header mb-4">
+        <div class="row align-items-center">
+            <div class="col">
+                <h1>
+                    <i class="bi bi-gear me-2"></i>
+                    الإعدادات
+                </h1>
+                <p class="text-muted mb-0">تخصيص إعدادات مراقبة المرور</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Proxy Settings -->
+        <div class="col-lg-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-router me-2"></i>
+                        إعدادات Proxy
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form id="proxySettingsForm">
+                        <div class="mb-3">
+                            <label class="form-label">منفذ Proxy</label>
+                            <input type="number" class="form-control" id="proxyPort" value="@Model.ProxyPort" min="1024" max="65535">
+                            <div class="form-text">المنفذ الافتراضي: 8888</div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="decryptHttps" @(Model.DecryptHttps ? "checked" : "")>
+                                <label class="form-check-label" for="decryptHttps">فك تشفير HTTPS</label>
+                            </div>
+                            <div class="form-text">يتطلب تثبيت شهادة الجذر</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="captureRequestBody" @(Model.CaptureRequestBody ? "checked" : "")>
+                                <label class="form-check-label" for="captureRequestBody">التقاط محتوى الطلب</label>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="captureResponseBody" @(Model.CaptureResponseBody ? "checked" : "")>
+                                <label class="form-check-label" for="captureResponseBody">التقاط محتوى الرد</label>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">الحد الأقصى لحجم المحتوى (KB)</label>
+                            <input type="number" class="form-control" id="maxBodySize" value="@(Model.MaxBodySize / 1024)" min="1" max="10240">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">الحد الأقصى لعدد السجلات</label>
+                            <input type="number" class="form-control" id="maxLogsCount" value="@Model.MaxLogsCount" min="100" max="10000">
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Domain Filters -->
+        <div class="col-lg-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="bi bi-funnel me-2"></i>
+                        فلتر النطاقات
+                    </h5>
+                    <button class="btn btn-sm btn-outline-primary" id="btnAddDomain">
+                        <i class="bi bi-plus"></i> إضافة
+                    </button>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted small">حدد النطاقات التي تريد مراقبتها. اتركها فارغة لمراقبة الكل.</p>
+                    
+                    <div id="domainsList" class="domain-list">
+                        @foreach (var domain in Model.AllowedDomains)
+                        {
+                            <div class="domain-item d-flex align-items-center mb-2">
+                                <input type="text" class="form-control form-control-sm domain-input" value="@domain">
+                                <button class="btn btn-sm btn-outline-danger ms-2 btn-remove-domain">
+                                    <i class="bi bi-x"></i>
+                                </button>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="mt-3">
+                        <h6>قوالب سريعة:</h6>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button class="btn btn-sm btn-outline-secondary template-btn" data-domains="github.com,api.github.com,github.dev">
+                                <i class="bi bi-github me-1"></i>GitHub
+                            </button>
+                            <button class="btn btn-sm btn-outline-secondary template-btn" data-domains="microsoft.com,azure.com,visualstudio.com">
+                                <i class="bi bi-microsoft me-1"></i>Microsoft
+                            </button>
+                            <button class="btn btn-sm btn-outline-secondary template-btn" data-domains="google.com,googleapis.com">
+                                <i class="bi bi-google me-1"></i>Google
+                            </button>
+                            <button class="btn btn-sm btn-outline-secondary template-btn" data-domains="">
+                                <i class="bi bi-globe me-1"></i>الكل
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <button class="btn btn-outline-secondary me-2" id="btnResetSettings">
+                            <i class="bi bi-arrow-counterclockwise me-1"></i>
+                            استعادة الافتراضية
+                        </button>
+                    </div>
+                    <div>
+                        <button class="btn btn-primary" id="btnSaveSettings">
+                            <i class="bi bi-check-lg me-1"></i>
+                            حفظ الإعدادات
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Certificate Section -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card border-warning">
+                <div class="card-header bg-warning bg-opacity-10">
+                    <h5 class="mb-0">
+                        <i class="bi bi-shield-lock me-2"></i>
+                        شهادة SSL
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p>لفك تشفير HTTPS، يجب تثبيت شهادة الجذر على نظامك:</p>
+                    <ol>
+                        <li>قم بتشغيل التطبيق كمسؤول</li>
+                        <li>سيتم إنشاء شهادة الجذر تلقائياً</li>
+                        <li>أضف الشهادة إلى مخزن الشهادات الموثوقة</li>
+                    </ol>
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle me-2"></i>
+                        موقع الشهادة: <code>%USERPROFILE%\.titanium\RootCertificate.pfx</code>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/settings.js"></script>
+}

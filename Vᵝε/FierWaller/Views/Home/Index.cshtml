@@ -1,0 +1,277 @@
+﻿@{
+    ViewData["Title"] = "لوحة التحكم";
+    var isRunning = ViewBag.IsRunning as bool? ?? false;
+    var logsCount = ViewBag.LogsCount as int? ?? 0;
+    var statistics = ViewBag.Statistics as FierWaller.Models.TrafficStatistics ?? new FierWaller.Models.TrafficStatistics();
+}
+
+<div class="dashboard-container">
+    <!-- Header Section -->
+    <div class="dashboard-header mb-4">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <h1 class="dashboard-title">
+                    <i class="bi bi-shield-check me-2"></i>
+                    FierWaller Monitor
+                </h1>
+                <p class="text-muted mb-0">مراقبة حركة HTTP/HTTPS في الوقت الفعلي</p>
+            </div>
+            <div class="col-md-6 text-md-end">
+                <div class="proxy-controls">
+                    <button id="btnStart" class="btn btn-success btn-lg me-2 @(isRunning ? "d-none" : "")">
+                        <i class="bi bi-play-fill me-1"></i> بدء المراقبة
+                    </button>
+                    <button id="btnStop" class="btn btn-danger btn-lg me-2 @(!isRunning ? "d-none" : "")">
+                        <i class="bi bi-stop-fill me-1"></i> إيقاف
+                    </button>
+                    <button id="btnClear" class="btn btn-outline-secondary btn-lg">
+                        <i class="bi bi-trash me-1"></i> مسح
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mode Info Alert -->
+    <div class="alert alert-info d-flex align-items-center mb-4" id="modeAlert">
+        <i class="bi bi-info-circle-fill me-2 fs-4"></i>
+        <div class="flex-grow-1">
+            <strong>وضع المراقبة:</strong>
+            <span id="modeStatus">سلبي (لا يؤثر على اتصال الإنترنت)</span>
+        </div>
+        <div class="btn-group btn-group-sm" role="group">
+            <input type="radio" class="btn-check" name="monitorMode" id="modePassive" value="passive" checked>
+            <label class="btn btn-outline-primary" for="modePassive">
+                <i class="bi bi-eye me-1"></i> سلبي
+            </label>
+            <input type="radio" class="btn-check" name="monitorMode" id="modeActive" value="active">
+            <label class="btn btn-outline-warning" for="modeActive">
+                <i class="bi bi-funnel me-1"></i> نشط
+            </label>
+        </div>
+    </div>
+
+    <!-- Active Mode Warning -->
+    <div class="alert alert-warning d-none mb-4" id="activeModeWarning">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        <strong>تحذير:</strong> الوضع النشط يتطلب تكوين Proxy يدوياً في المتصفح أو التطبيق.
+        <br><small>عنوان Proxy: <code>127.0.0.1:8888</code></small>
+    </div>
+
+    <!-- Status Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="stat-card @(isRunning ? "running" : "stopped")">
+                <div class="stat-icon">
+                    <i class="bi @(isRunning ? "bi-broadcast" : "bi-broadcast")"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 id="proxyStatus">@(isRunning ? "نشط" : "متوقف")</h3>
+                    <p>حالة المراقبة</p>
+                </div>
+                <div class="stat-indicator @(isRunning ? "pulse" : "")"></div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card primary">
+                <div class="stat-icon">
+                    <i class="bi bi-list-ul"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 id="totalRequests">@statistics.TotalRequests</h3>
+                    <p>إجمالي الاتصالات</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card success">
+                <div class="stat-icon">
+                    <i class="bi bi-check-circle"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 id="successRequests">@statistics.SuccessfulRequests</h3>
+                    <p>اتصالات نشطة</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card danger">
+                <div class="stat-icon">
+                    <i class="bi bi-x-circle"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 id="failedRequests">@statistics.FailedRequests</h3>
+                    <p>اتصالات فاشلة</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Secondary Stats -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="info-card">
+                <div class="info-icon bg-info">
+                    <i class="bi bi-speedometer2"></i>
+                </div>
+                <div class="info-content">
+                    <span class="info-value" id="avgResponseTime">@statistics.AverageResponseTime.ToString("F2") ms</span>
+                    <span class="info-label">متوسط زمن الاستجابة</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="info-card">
+                <div class="info-icon bg-warning">
+                    <i class="bi bi-arrow-down-up"></i>
+                </div>
+                <div class="info-content">
+                    <span class="info-value" id="totalData">@FormatBytes(statistics.TotalDataTransferred)</span>
+                    <span class="info-label">البيانات المنقولة</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="info-card">
+                <div class="info-icon bg-purple">
+                    <i class="bi bi-clock-history"></i>
+                </div>
+                <div class="info-content">
+                    <span class="info-value" id="liveTime">--:--:--</span>
+                    <span class="info-label">وقت التشغيل</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Live Traffic Table -->
+    <div class="card traffic-card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <div>
+                <h5 class="mb-0">
+                    <i class="bi bi-activity me-2"></i>
+                    حركة المرور المباشرة
+                </h5>
+            </div>
+            <div class="d-flex gap-2">
+                <div class="input-group input-group-sm" style="width: 250px;">
+                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                    <input type="text" id="searchInput" class="form-control" placeholder="بحث...">
+                </div>
+                <div class="btn-group btn-group-sm">
+                    <button class="btn btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown">
+                        <i class="bi bi-download me-1"></i> تصدير
+                    </button>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="/api/proxy/export/csv"><i class="bi bi-filetype-csv me-2"></i>CSV</a></li>
+                        <li><a class="dropdown-item" href="/api/proxy/export/json"><i class="bi bi-filetype-json me-2"></i>JSON</a></li>
+                    </ul>
+                </div>
+                <button class="btn btn-sm btn-outline-secondary" id="btnPauseStream" title="إيقاف مؤقت">
+                    <i class="bi bi-pause-fill"></i>
+                </button>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover traffic-table mb-0">
+                    <thead>
+                        <tr>
+                            <th style="width: 140px;">الوقت</th>
+                            <th style="width: 80px;">النوع</th>
+                            <th>الرابط</th>
+                            <th style="width: 80px;">الحالة</th>
+                            <th style="width: 100px;">الحجم</th>
+                            <th style="width: 90px;">المدة</th>
+                            <th style="width: 60px;"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="trafficTable">
+                        <!-- سيتم ملؤها بـ JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+            <div id="emptyState" class="empty-state">
+                <i class="bi bi-inbox"></i>
+                <h5>لا توجد اتصالات حتى الآن</h5>
+                <p>قم ببدء المراقبة وتصفح الإنترنت لرؤية حركة المرور</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Request Details Modal -->
+<div class="modal fade" id="requestModal" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="bi bi-info-circle me-2"></i>
+                    تفاصيل الاتصال
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <ul class="nav nav-tabs" id="detailsTabs">
+                    <li class="nav-item">
+                        <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabGeneral">عام</button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabRequestHeaders">رؤوس الطلب</button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabResponseHeaders">رؤوس الرد</button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabRequestBody">محتوى الطلب</button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabResponseBody">محتوى الرد</button>
+                    </li>
+                </ul>
+                <div class="tab-content pt-3">
+                    <div class="tab-pane fade show active" id="tabGeneral">
+                        <div class="details-grid" id="generalInfo"></div>
+                    </div>
+                    <div class="tab-pane fade" id="tabRequestHeaders">
+                        <pre class="code-block" id="requestHeaders"></pre>
+                    </div>
+                    <div class="tab-pane fade" id="tabResponseHeaders">
+                        <pre class="code-block" id="responseHeaders"></pre>
+                    </div>
+                    <div class="tab-pane fade" id="tabRequestBody">
+                        <pre class="code-block" id="requestBody"></pre>
+                    </div>
+                    <div class="tab-pane fade" id="tabResponseBody">
+                        <pre class="code-block" id="responseBody"></pre>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إغلاق</button>
+                <button type="button" class="btn btn-primary" id="btnCopyDetails">
+                    <i class="bi bi-clipboard me-1"></i> نسخ
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@functions {
+    string FormatBytes(long bytes)
+    {
+        string[] sizes = { "B", "KB", "MB", "GB" };
+        int order = 0;
+        double size = bytes;
+        while (size >= 1024 && order < sizes.Length - 1)
+        {
+            order++;
+            size /= 1024;
+        }
+        return $"{size:0.##} {sizes[order]}";
+    }
+}
+
+@section Scripts {
+    <script src="~/js/dashboard.js"></script>
+}

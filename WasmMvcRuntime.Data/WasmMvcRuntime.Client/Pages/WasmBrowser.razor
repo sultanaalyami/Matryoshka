@@ -1,0 +1,160 @@
+@page "/browser"
+@using WasmMvcRuntime.Abstractions
+@using WasmMvcRuntime.Core
+@inject IMvcEngine MvcEngine
+
+<PageTitle>WASM Browser</PageTitle>
+
+<div class="container mt-4">
+    <h1>WASM MVC Browser</h1>
+    <p>Enter a URL to test the MVC engine with in-browser routing.</p>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="mb-3">
+                <label for="urlInput" class="form-label">URL Path:</label>
+                <div class="input-group">
+                    <input type="text" 
+                           class="form-control" 
+                           id="urlInput" 
+                           @bind="url" 
+                           @bind:event="oninput"
+                           placeholder="e.g., /weather/get or /weather/today" />
+                    <button class="btn btn-primary" @onclick="ExecuteRequest">Execute</button>
+                </div>
+                <div class="form-text">
+                    Try these routes:
+                    <ul class="mt-2">
+                        <li><code>/weather/get</code> - JSON weather forecast</li>
+                        <li><code>/weather/today</code> - HTML weather card</li>
+                        <li><code>/weather/hello</code> - Simple greeting</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (isLoading)
+    {
+        <div class="alert alert-info">
+            <div class="spinner-border spinner-border-sm me-2" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            Processing request...
+        </div>
+    }
+
+    @if (response != null)
+    {
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Response</h5>
+                <span class="badge @GetStatusBadgeClass()">@response.StatusCode @GetStatusText()</span>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <strong>Content-Type:</strong> <code>@response.ContentType</code>
+                </div>
+                
+                @if (response.ContentType?.Contains("text/html") == true)
+                {
+                    <div class="mb-2">
+                        <strong>Rendered HTML:</strong>
+                    </div>
+                    <div class="border p-3 mb-3 bg-light">
+                        @((MarkupString)response.ResponseBody)
+                    </div>
+                    <div class="mb-2">
+                        <strong>Raw HTML:</strong>
+                    </div>
+                    <pre class="bg-dark text-light p-3 rounded"><code>@response.ResponseBody</code></pre>
+                }
+                else if (response.ContentType?.Contains("application/json") == true)
+                {
+                    <div class="mb-2">
+                        <strong>JSON Response:</strong>
+                    </div>
+                    <pre class="bg-dark text-light p-3 rounded"><code>@response.ResponseBody</code></pre>
+                }
+                else
+                {
+                    <div class="mb-2">
+                        <strong>Response Body:</strong>
+                    </div>
+                    <pre class="bg-light p-3 rounded border"><code>@response.ResponseBody</code></pre>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private string url = "/weather/get";
+    private IInternalHttpContext? response;
+    private bool isLoading = false;
+
+    private async Task ExecuteRequest()
+    {
+        if (string.IsNullOrWhiteSpace(url))
+        {
+            return;
+        }
+
+        isLoading = true;
+        response = null;
+        StateHasChanged();
+
+        try
+        {
+            var context = new InternalHttpContext
+            {
+                Path = url.Trim(),
+                Method = "GET"
+            };
+
+            await MvcEngine.ProcessRequestAsync(context);
+            response = context;
+        }
+        catch (Exception ex)
+        {
+            response = new InternalHttpContext
+            {
+                StatusCode = 500,
+                ContentType = "text/plain",
+                ResponseBody = $"Error: {ex.Message}"
+            };
+        }
+        finally
+        {
+            isLoading = false;
+            StateHasChanged();
+        }
+    }
+
+    private string GetStatusBadgeClass()
+    {
+        if (response == null) return "bg-secondary";
+        
+        return response.StatusCode switch
+        {
+            200 => "bg-success",
+            404 => "bg-warning",
+            500 => "bg-danger",
+            _ => "bg-secondary"
+        };
+    }
+
+    private string GetStatusText()
+    {
+        if (response == null) return "Unknown";
+        
+        return response.StatusCode switch
+        {
+            200 => "OK",
+            204 => "No Content",
+            404 => "Not Found",
+            500 => "Internal Server Error",
+            _ => "Unknown"
+        };
+    }
+}

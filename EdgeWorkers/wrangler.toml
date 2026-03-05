@@ -1,0 +1,60 @@
+﻿#:schema node_modules/wrangler/config-schema.json
+name = "matryoshka-edge-gateway"
+main = "src/index.ts"
+compatibility_date = "2024-12-18"
+workers_dev = true
+
+# ==================== البيئات ====================
+
+[env.development]
+name = "matryoshka-edge-gateway-dev"
+vars = { ENVIRONMENT = "development" }
+
+[env.staging]
+name = "matryoshka-edge-gateway-staging"
+vars = { ENVIRONMENT = "staging" }
+
+[env.production]
+name = "matryoshka-edge-gateway"
+vars = { ENVIRONMENT = "production" }
+
+# ==================== KV Namespaces (للـ Caching) ====================
+
+[[kv_namespaces]]
+binding = "CACHE"
+id = "preview_id"
+preview_id = "preview_id"
+
+[[kv_namespaces]]
+binding = "RATE_LIMIT"
+id = "preview_id"
+preview_id = "preview_id"
+
+# ==================== Durable Objects (للـ SSE Connections) ====================
+
+[[durable_objects.bindings]]
+name = "SSE_CONNECTIONS"
+class_name = "SseConnectionManager"
+script_name = "matryoshka-edge-gateway"
+
+[[migrations]]
+tag = "v1"
+new_classes = ["SseConnectionManager"]
+
+# ==================== Routes ====================
+
+# Development (localhost)
+# يعمل على http://localhost:8787
+
+# Production (بعد النشر)
+# routes = [
+#   { pattern = "edge.matryoshka.com/*", zone_name = "matryoshka.com" }
+# ]
+
+# ==================== Environment Variables ====================
+
+[vars]
+GATEWAY_API_URL = "http://localhost:5001"
+MAX_CACHE_TTL = "300"
+RATE_LIMIT_REQUESTS = "100"
+RATE_LIMIT_WINDOW = "60"

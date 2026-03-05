@@ -1,0 +1,110 @@
+graph TB
+    subgraph "🎯 المنتج النهائي"
+        PRODUCT["<b>Task Tree Management System</b><br/>نظام إدارة شجرة المهام المشفر"]
+    end
+    
+    subgraph "📦 المخرجات القابلة للتسليم - Deliverables"
+        D1["1️⃣ تطبيق ويب كامل<br/>(React + Blazor)"]
+        D2["2️⃣ Web API متكامل<br/>(REST + WebSocket)"]
+        D3["3️⃣ مكتبة تشفير<br/>(NuGet Package)"]
+        D4["4️⃣ قاعدة بيانات مشفرة<br/>(SQLite Encrypted)"]
+        D5["5️⃣ Aspire Dashboard<br/>(Monitoring System)"]
+        D6["6️⃣ توثيق كامل<br/>(API + User Docs)"]
+    end
+    
+    subgraph "🖥️ مخرجات للمستخدم النهائي"
+        U1["واجهة إدخال نصي<br/>إدخال المهام بصيغة بسيطة"]
+        U2["عرض شجري نصي<br/>رؤية هرمية للمهام"]
+        U3["عرض تفاعلي مرئي<br/>سحب وإفلات + تعديل"]
+        U4["تصدير البيانات<br/>.sqlite + .json + .csv"]
+        U5["استيراد البيانات<br/>من أي جهاز آخر"]
+        U6["مزامنة تلقائية<br/>عبر الأجهزة"]
+    end
+    
+    subgraph "👨‍💻 مخرجات للمطورين"
+        DEV1["NuGet Package<br/>TaskTreeManagement.Core"]
+        DEV2["npm Package<br/>@tasktree/encryption-sdk"]
+        DEV3["REST API Client<br/>TypeScript + C#"]
+        DEV4["Docker Images<br/>جاهزة للنشر"]
+        DEV5["SDK Documentation<br/>Swagger + OpenAPI"]
+        DEV6["Code Samples<br/>أمثلة عملية"]
+    end
+    
+    subgraph "🔐 مخرجات الأمان"
+        SEC1["InstanceKey فريد<br/>لكل مستخدم/جهاز"]
+        SEC2["قاعدة بيانات مشفرة<br/>AES-256 + SHA-256"]
+        SEC3["Schema التشفير<br/>.json manifest"]
+        SEC4["Audit Logs<br/>سجلات العمليات"]
+        SEC5["Backup Files<br/>نسخ احتياطية مشفرة"]
+    end
+    
+    subgraph "📊 مخرجات للإدارة"
+        MGT1["Dashboard تحليلي<br/>إحصائيات المهام"]
+        MGT2["تقارير الأداء<br/>سرعة الإنجاز"]
+        MGT3["Health Checks<br/>حالة النظام"]
+        MGT4["Usage Metrics<br/>استخدام الموارد"]
+        MGT5["Export Reports<br/>PDF + Excel"]
+    end
+    
+    subgraph "🌐 مخرجات النشر"
+        DEPLOY1["Azure App Service<br/>نشر سحابي"]
+        DEPLOY2["Docker Containers<br/>نشر محلي"]
+        DEPLOY3["IIS Website<br/>خادم ويندوز"]
+        DEPLOY4["Linux Service<br/>خادم لينكس"]
+        DEPLOY5["Desktop App<br/>تطبيق سطح مكتب"]
+    end
+    
+    PRODUCT --> D1
+    PRODUCT --> D2
+    PRODUCT --> D3
+    PRODUCT --> D4
+    PRODUCT --> D5
+    PRODUCT --> D6
+    
+    D1 --> U1
+    D1 --> U2
+    D1 --> U3
+    D1 --> U4
+    D1 --> U5
+    D1 --> U6
+    
+    D2 --> DEV1
+    D2 --> DEV2
+    D3 --> DEV3
+    D4 --> DEV4
+    D5 --> DEV5
+    D6 --> DEV6
+    
+    D3 --> SEC1
+    D3 --> SEC2
+    D4 --> SEC3
+    D5 --> SEC4
+    D6 --> SEC5
+    
+    D5 --> MGT1
+    D5 --> MGT2
+    D5 --> MGT3
+    D5 --> MGT4
+    D6 --> MGT5
+    
+    D1 --> DEPLOY1
+    D2 --> DEPLOY2
+    D3 --> DEPLOY3
+    D4 --> DEPLOY4
+    D5 --> DEPLOY5
+    
+    classDef productClass fill:#4CAF50,stroke:#2E7D32,stroke-width:3px,color:#fff,font-size:16px
+    classDef deliverableClass fill:#2196F3,stroke:#1565C0,stroke-width:2px,color:#fff
+    classDef userClass fill:#FF9800,stroke:#E65100,stroke-width:2px,color:#fff
+    classDef devClass fill:#9C27B0,stroke:#6A1B9A,stroke-width:2px,color:#fff
+    classDef secClass fill:#F44336,stroke:#C62828,stroke-width:2px,color:#fff
+    classDef mgtClass fill:#00BCD4,stroke:#00838F,stroke-width:2px,color:#fff
+    classDef deployClass fill:#795548,stroke:#4E342E,stroke-width:2px,color:#fff
+    
+    class PRODUCT productClass
+    class D1,D2,D3,D4,D5,D6 deliverableClass
+    class U1,U2,U3,U4,U5,U6 userClass
+    class DEV1,DEV2,DEV3,DEV4,DEV5,DEV6 devClass
+    class SEC1,SEC2,SEC3,SEC4,SEC5 secClass
+    class MGT1,MGT2,MGT3,MGT4,MGT5 mgtClass
+    class DEPLOY1,DEPLOY2,DEPLOY3,DEPLOY4,DEPLOY5 deployClass

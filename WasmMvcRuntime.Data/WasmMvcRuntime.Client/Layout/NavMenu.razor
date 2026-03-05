@@ -1,0 +1,169 @@
+﻿<div class="top-row ps-3 navbar navbar-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="">🚀 WasmMVC Runtime</a>
+        <button title="Navigation menu" class="navbar-toggler" @onclick="ToggleNavMenu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+    </div>
+</div>
+
+<!-- ✅ Login Display - ظاهر دائماً -->
+<div class="login-section">
+    <LoginDisplay />
+</div>
+
+<div class="@NavMenuCssClass nav-scrollable" @onclick="ToggleNavMenu">
+    <nav class="flex-column">
+        <!-- الصفحة الرئيسية -->
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
+                <span class="bi bi-house-door-fill" aria-hidden="true"></span> الرئيسية
+            </NavLink>
+        </div>
+        
+        <!-- MVC Browser -->
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="browser">
+                <span class="bi bi-browser-edge" aria-hidden="true"></span> MVC Browser
+            </NavLink>
+        </div>
+
+        <!-- الطقس -->
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="weather">
+                <span class="bi bi-cloud-sun" aria-hidden="true"></span> الطقس
+            </NavLink>
+        </div>
+
+        <!-- إدارة البيانات - للمدير فقط -->
+        <AuthorizeView Roles="Admin">
+            <Authorized>
+                <div class="nav-item px-3">
+                    <NavLink class="nav-link" href="dbmanagement">
+                        <span class="bi bi-database" aria-hidden="true"></span> إدارة البيانات
+                    </NavLink>
+                </div>
+
+                <div class="nav-item px-3">
+                    <NavLink class="nav-link" href="admin/users">
+                        <span class="bi bi-people-fill" aria-hidden="true"></span> إدارة المستخدمين
+                    </NavLink>
+                </div>
+            </Authorized>
+        </AuthorizeView>
+
+        <!-- قسم الحساب -->
+        <AuthorizeView>
+            <Authorized Context="authContext">
+                <div class="nav-section-header">⚙️ الحساب</div>
+                
+                <div class="nav-item px-3">
+                    <NavLink class="nav-link" href="account/profile">
+                        <span class="bi bi-person-circle" aria-hidden="true"></span> الملف الشخصي
+                    </NavLink>
+                </div>
+
+                <div class="nav-item px-3">
+                    <NavLink class="nav-link" href="account/change-password">
+                        <span class="bi bi-key-fill" aria-hidden="true"></span> تغيير كلمة المرور
+                    </NavLink>
+                </div>
+            </Authorized>
+            <NotAuthorized>
+                <div class="nav-section-header">🔓 الدخول</div>
+                
+                <!-- ✅ زر تسجيل الدخول - ظاهر للزوار -->
+                <div class="nav-item px-3">
+                    <NavLink class="nav-link nav-link-primary" href="account/login">
+                        <span class="bi bi-box-arrow-in-right" aria-hidden="true"></span> تسجيل الدخول
+                    </NavLink>
+                </div>
+
+                <!-- ✅ زر إنشاء حساب -->
+                <div class="nav-item px-3">
+                    <NavLink class="nav-link nav-link-success" href="account/register">
+                        <span class="bi bi-person-plus" aria-hidden="true"></span> حساب جديد
+                    </NavLink>
+                </div>
+            </NotAuthorized>
+        </AuthorizeView>
+    </nav>
+</div>
+
+@code {
+    private bool collapseNavMenu = true;
+
+    private string? NavMenuCssClass => collapseNavMenu ? "collapse" : null;
+
+    private void ToggleNavMenu()
+    {
+        collapseNavMenu = !collapseNavMenu;
+    }
+}
+
+<style>
+    .login-section {
+        background: #1e1e2e;
+        border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        padding: 0.5rem;
+        min-height: 60px;
+        display: flex;
+        align-items: center;
+    }
+
+    .nav-section-header {
+        padding: 0.75rem 1rem 0.25rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.5);
+        letter-spacing: 0.05em;
+        margin-top: 0.5rem;
+    }
+
+    .nav-item {
+        font-size: 0.95rem;
+    }
+
+    .nav-link {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.2s;
+        padding: 0.75rem 1rem !important;
+    }
+
+    .nav-link:hover {
+        background: rgba(255, 255, 255, 0.1);
+    }
+
+    /* ✅ تمييز أزرار تسجيل الدخول */
+    .nav-link-primary {
+        background: rgba(102, 126, 234, 0.2);
+        border-left: 3px solid #667eea;
+    }
+
+    .nav-link-primary:hover {
+        background: rgba(102, 126, 234, 0.3);
+    }
+
+    .nav-link-success {
+        background: rgba(40, 167, 69, 0.2);
+        border-left: 3px solid #28a745;
+    }
+
+    .nav-link-success:hover {
+        background: rgba(40, 167, 69, 0.3);
+    }
+
+    .bi {
+        font-size: 1.1rem;
+    }
+
+    /* Mobile adjustments */
+    @@media (max-width: 768px) {
+        .login-section {
+            padding: 0.5rem;
+        }
+    }
+</style>

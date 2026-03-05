@@ -1,0 +1,32 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RuntimeIdentifier>browser-wasm</RuntimeIdentifier>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <WasmMainJSPath>main.mjs</WasmMainJSPath>
+    
+    <!-- Suppress PQC experimental warnings -->
+    <NoWarn>$(NoWarn);SYSLIB5006</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Entity Framework Core -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.1" />
+    
+    <!-- ASP.NET Core for REST API -->
+    <PackageReference Include="Microsoft.AspNetCore.Components" Version="10.0.1" />
+    
+    <!-- JSON handling -->
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- EntityCrypt for encryption -->
+    <ProjectReference Include="..\..\src\EntityCrypt.Core\EntityCrypt.Core.csproj" />
+    <ProjectReference Include="..\..\src\EntityCrypt.EFCore\EntityCrypt.EFCore.csproj" />
+    
+    <!-- Shared abstractions -->
+    <ProjectReference Include="..\WasmMvcRuntime.Abstractions\WasmMvcRuntime.Abstractions.csproj" />
+    <ProjectReference Include="..\WasmMvcRuntime.Identity\WasmMvcRuntime.Identity.csproj" />
+  </ItemGroup>
+</Project>

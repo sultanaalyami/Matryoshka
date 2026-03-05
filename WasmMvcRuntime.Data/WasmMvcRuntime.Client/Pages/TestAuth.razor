@@ -1,0 +1,147 @@
+﻿@page "/test-auth"
+@using Microsoft.AspNetCore.Components.Authorization
+
+<h3>🧪 اختبار نظام المصادقة</h3>
+
+<div class="test-container">
+    <h4>1. حالة المصادقة</h4>
+    <AuthorizeView>
+        <Authorized>
+            <div class="alert alert-success">
+                ✅ أنت مسجل دخولك كـ: <strong>@context.User.Identity?.Name</strong>
+            </div>
+            <div>
+                <strong>الأدوار:</strong>
+                <ul>
+                    @foreach (var role in context.User.FindAll(c => c.Type == System.Security.Claims.ClaimTypes.Role))
+                    {
+                        <li>@role.Value</li>
+                    }
+                </ul>
+            </div>
+        </Authorized>
+        <NotAuthorized>
+            <div class="alert alert-warning">
+                ⚠️ أنت غير مسجل دخولك
+            </div>
+        </NotAuthorized>
+    </AuthorizeView>
+
+    <hr />
+
+    <h4>2. أزرار التنقل</h4>
+    <AuthorizeView>
+        <Authorized>
+            <a href="/" class="btn btn-primary">الصفحة الرئيسية</a>
+            <button @onclick="TestLogout" class="btn btn-danger">تسجيل خروج</button>
+        </Authorized>
+        <NotAuthorized>
+            <a href="/account/login" class="btn btn-success">تسجيل الدخول</a>
+            <a href="/account/register" class="btn btn-info">إنشاء حساب</a>
+        </NotAuthorized>
+    </AuthorizeView>
+
+    <hr />
+
+    <h4>3. معلومات النظام</h4>
+    <div>
+        <p><strong>الصفحة الحالية:</strong> /test-auth</p>
+        <p><strong>التطبيق:</strong> Blazor WebAssembly</p>
+        <p><strong>الإصدار:</strong> v1.2.1</p>
+    </div>
+</div>
+
+@code {
+    @inject NavigationManager Navigation
+    @inject WasmMvcRuntime.Client.Services.AccountApiService AccountApi
+
+    private async Task TestLogout()
+    {
+        await AccountApi.Logout();
+        Navigation.NavigateTo("/test-auth");
+    }
+}
+
+<style>
+    .test-container {
+        max-width: 800px;
+        margin: 2rem auto;
+        padding: 2rem;
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    .alert {
+        padding: 1rem;
+        border-radius: 5px;
+        margin: 1rem 0;
+    }
+
+    .alert-success {
+        background: #d4edda;
+        border: 1px solid #c3e6cb;
+        color: #155724;
+    }
+
+    .alert-warning {
+        background: #fff3cd;
+        border: 1px solid #ffeaa7;
+        color: #856404;
+    }
+
+    .btn {
+        padding: 0.75rem 1.5rem;
+        border-radius: 5px;
+        text-decoration: none;
+        display: inline-block;
+        margin: 0.5rem;
+        border: none;
+        cursor: pointer;
+        font-weight: 600;
+    }
+
+    .btn-primary {
+        background: #667eea;
+        color: white;
+    }
+
+    .btn-success {
+        background: #28a745;
+        color: white;
+    }
+
+    .btn-danger {
+        background: #dc3545;
+        color: white;
+    }
+
+    .btn-info {
+        background: #17a2b8;
+        color: white;
+    }
+
+    .btn:hover {
+        opacity: 0.9;
+        transform: translateY(-2px);
+    }
+
+    hr {
+        margin: 2rem 0;
+        border: none;
+        border-top: 1px solid #ddd;
+    }
+
+    ul {
+        list-style: none;
+        padding: 0;
+    }
+
+    ul li {
+        background: #f8f9fa;
+        padding: 0.5rem 1rem;
+        margin: 0.5rem 0;
+        border-radius: 5px;
+        border-left: 3px solid #667eea;
+    }
+</style>

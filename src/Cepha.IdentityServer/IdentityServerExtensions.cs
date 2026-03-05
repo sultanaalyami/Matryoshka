@@ -2,6 +2,7 @@ using Cepha.IdentityServer.Configuration;
 using Cepha.IdentityServer.Security;
 using Cepha.IdentityServer.Services;
 using Cepha.IdentityServer.Stores;
+using EntityCrypt.EFCore.Security;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Cepha.IdentityServer;
@@ -38,18 +39,32 @@ public static class IdentityServerExtensions
         services.AddScoped<ICertificateStore, EfCertificateStore>();
 
         // Security
+        services.AddSingleton<MerkleKeyTree>();
+
         if (options.UseMerkleKeyManagement)
-            services.AddSingleton<ISigningKeyProvider>(new MerkleSigningKeyProvider(options));
+            services.AddSingleton<ISigningKeyProvider>(sp =>
+                new MerkleSigningKeyProvider(options, sp.GetRequiredService<MerkleKeyTree>()));
         else
-            services.AddSingleton<ISigningKeyProvider, InMemorySigningKeyProvider>();
+            services.AddSingleton<ISigningKeyProvider>(sp =>
+                new InMemorySigningKeyProvider(options));
 
         services.AddScoped<ITokenService, TokenService>();
         services.AddScoped<ICertificateAuthority, CertificateAuthority>();
 
         // Services
         services.AddScoped<IOAuthService, OAuthService>();
-        services.AddSingleton<IPassKeyService, PassKeyService>();
-        services.AddSingleton<ITotpService, TotpService>();
+        services.AddScoped<IPassKeyService, PassKeyService>();
+        services.AddScoped<ITotpService, TotpService>();
+
+        // Post-quantum key exchange
+        services.AddSingleton<IPostQuantumKeyExchange>(new PostQuantumKeyExchange(options));
+
+        // Incident notification
+        services.AddSingleton<IIncidentNotifier, IncidentNotifier>();
+
+        // Threat detection & security scanning
+        services.AddSingleton<IThreatDetectionService, ThreatDetectionService>();
+        services.AddScoped<ISecurityScanner, SecurityScanner>();
 
         return services;
     }
