@@ -63,7 +63,7 @@ internal sealed class MatryoshkaValueEncryptInterceptor : SaveChangesInterceptor
                 if (_options.ExcludedProperties.Contains($"{clrType.FullName}.{propInfo.Name}"))
                     continue;
 
-                // الحفاظ على PK/FK
+                // الحفاظ على قيم PK/FK — الأسماء مُشفَّرة في Convention، القيم تبقى لضمان عمل العلاقات
                 if (_options.PreserveRelationships && (prop.Metadata.IsPrimaryKey() || prop.Metadata.IsForeignKey()))
                     continue;
                 if (!_options.EncryptPrimaryKeys && prop.Metadata.IsPrimaryKey())

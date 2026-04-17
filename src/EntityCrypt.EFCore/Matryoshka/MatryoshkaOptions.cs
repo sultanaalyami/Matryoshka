@@ -23,7 +23,10 @@ public sealed class MatryoshkaOptions
     /// <summary>تشفير قيم الحقول</summary>
     public bool EncryptValues { get; internal set; } = true;
 
-    /// <summary>الحفاظ على علاقات PK/FK بدون تشفير</summary>
+    /// <summary>
+    /// الحفاظ على قيم PK/FK بدون تشفير (لضمان عمل العلاقات في قاعدة البيانات).
+    /// أسماء أعمدة PK/FK تُشفَّر دائماً بغض النظر عن هذا الإعداد — لمنع تسريب بنية المخطط.
+    /// </summary>
     public bool PreserveRelationships { get; internal set; } = true;
 
     /// <summary>تشفير المفاتيح الأساسية (PK)</summary>
@@ -134,7 +137,10 @@ public sealed class MatryoshkaOptionsBuilder
         return this;
     }
 
-    /// <summary>الحفاظ على علاقات PK/FK (مفعّل افتراضياً)</summary>
+    /// <summary>
+    /// الحفاظ على قيم PK/FK بدون تشفير (مفعّل افتراضياً).
+    /// أسماء الأعمدة تُشفَّر دائماً لمنع تسريب بنية المخطط.
+    /// </summary>
     public MatryoshkaOptionsBuilder PreserveRelationships(bool preserve = true)
     {
         _options.PreserveRelationships = preserve;

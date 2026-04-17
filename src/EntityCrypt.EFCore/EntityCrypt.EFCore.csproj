@@ -5,23 +5,38 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <LangVersion>latest</LangVersion>
-    
+
     <!-- Package Info -->
     <PackageId>EntityCrypt.EFCore</PackageId>
-    <Version>2.0.0</Version>
+    <Version>2.0.1</Version>
     <Authors>EntityCrypt Team</Authors>
-    <Description>Transparent encryption provider for Entity Framework Core - supports database, table, and row-level encryption with automatic PK/FK relationship handling</Description>
-    <PackageTags>encryption;entityframework;efcore;security;transparent;pqc;ml-kem</PackageTags>
+    <Description>Transparent encryption provider for Entity Framework Core — one line to encrypt your entire database. Supports AES-256, Hybrid (AES + ML-KEM), and Post-Quantum encryption with automatic PK/FK relationship handling, key-derived database naming, and provider-agnostic design (SQL Server, PostgreSQL, SQLite, MySQL, Oracle).</Description>
+    <PackageTags>encryption;entityframework;efcore;security;transparent;pqc;ml-kem;aes256;database-encryption;post-quantum</PackageTags>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <RepositoryUrl>https://github.com/sbay-dev/Matryoshka</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageProjectUrl>https://github.com/sbay-dev/Matryoshka</PackageProjectUrl>
+    <Copyright>Copyright © 2025 EntityCrypt Team</Copyright>
+    <PackageReleaseNotes>v2.0.1: Security fix — PK/FK column names are now always encrypted to prevent schema metadata leakage. Updated EF Core dependencies to 10.0.6.</PackageReleaseNotes>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+
     <!-- Suppress PQC experimental warnings -->
-    <NoWarn>$(NoWarn);SYSLIB5006</NoWarn>
+    <NoWarn>$(NoWarn);SYSLIB5006;CS1591</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="EntityCrypt.EFCore.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- EF Core -->
-    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.1" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.1" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.6" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.6" />
   </ItemGroup>
 
   <ItemGroup>

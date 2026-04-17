@@ -43,11 +43,11 @@ internal sealed class MatryoshkaSchemaConvention :
             if (_options.ExcludedEntities.Contains(clrType))
                 continue;
 
-            // تشفير اسم الجدول
+            // تشفير اسم الجدول (مع حماية من التشفير المزدوج)
             if (ShouldEncryptTableName(clrType))
             {
                 var originalTableName = entityType.GetTableName();
-                if (!string.IsNullOrEmpty(originalTableName))
+                if (!string.IsNullOrEmpty(originalTableName) && !IsAlreadyEncryptedTableName(originalTableName))
                 {
                     var encryptedName = MatryoshkaSchemaEncryptor.EncryptTableName(
                         originalTableName, _options.MasterKey);
@@ -73,17 +73,12 @@ internal sealed class MatryoshkaSchemaConvention :
                     if (_options.ExcludedProperties.Contains(excludeKey))
                         continue;
 
-                    // الحفاظ على PK/FK بدون تشفير الاسم إذا PreserveRelationships
-                    if (_options.PreserveRelationships)
-                    {
-                        if (property.IsPrimaryKey())
-                            continue;
-                        if (property.IsForeignKey())
-                            continue;
-                    }
+                    // أسماء أعمدة PK/FK تُشفَّر دائماً — تشفير الاسم لا يؤثر على العلاقات
+                    // لأن EF Core يولّد SQL من metadata النموذج وليس من الأسماء الحرفية.
+                    // PreserveRelationships يتحكم فقط بتشفير القيم (في القسم التالي).
 
                     var originalColumnName = property.GetColumnName();
-                    if (!string.IsNullOrEmpty(originalColumnName))
+                    if (!string.IsNullOrEmpty(originalColumnName) && !IsAlreadyEncryptedColumnName(originalColumnName))
                     {
                         var encryptedColName = MatryoshkaSchemaEncryptor.EncryptColumnName(
                             originalColumnName, clrType.Name, _options.MasterKey);
@@ -114,7 +109,7 @@ internal sealed class MatryoshkaSchemaConvention :
                     if (_options.ExcludedProperties.Contains($"{clrType.FullName}.{property.Name}"))
                         continue;
 
-                    // الحفاظ على PK/FK
+                    // الحفاظ على قيم PK/FK (الأسماء مُشفَّرة دائماً — القيم فقط تبقى نصية لضمان عمل JOINs)
                     if (_options.PreserveRelationships && (property.IsPrimaryKey() || property.IsForeignKey()))
                         continue;
                     if (!_options.EncryptPrimaryKeys && property.IsPrimaryKey())
@@ -232,5 +227,22 @@ internal sealed class MatryoshkaSchemaConvention :
             return true;
 
         return false;
+    }
+
+    /// <summary>
+    /// التحقق مما إذا كان اسم الجدول مُشفّرًا مسبقًا.
+    /// يمنع التشفير المزدوج عندما يُعاد بناء النموذج (EF Core يعيد تشغيل Conventions).
+    /// </summary>
+    private static bool IsAlreadyEncryptedTableName(string tableName)
+    {
+        return tableName.StartsWith("mt_", StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// التحقق مما إذا كان اسم العمود مُشفّرًا مسبقًا.
+    /// </summary>
+    private static bool IsAlreadyEncryptedColumnName(string columnName)
+    {
+        return columnName.StartsWith("mc_", StringComparison.Ordinal);
     }
 }

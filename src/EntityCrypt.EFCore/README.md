@@ -175,9 +175,10 @@ options.UseEntityCrypt(encryption => encryption
 ## 🔗 التعامل مع العلاقات (PK/FK)
 
 ```csharp
-// افتراضياً: العلاقات محفوظة ولا تُشفر
+// افتراضياً: أسماء أعمدة PK/FK مُشفَّرة دائماً لمنع تسريب بنية المخطط
+// PreserveRelationships يتحكم فقط بتشفير القيم — لضمان عمل JOINs
 options.UseEntityCrypt(encryption => encryption
-    .PreserveRelationships()  // الافتراضي: true
+    .PreserveRelationships()  // الافتراضي: true (القيم نصية، الأسماء مشفَّرة)
 );
 
 // إذا أردت تشفير المفاتيح الأساسية (غير موصى به)
@@ -185,6 +186,10 @@ options.UseEntityCrypt(encryption => encryption
     .EncryptPrimaryKeys(true)  // تحذير: قد يكسر العلاقات!
 );
 ```
+
+> **🔒 أمان المخطط:** أسماء أعمدة PK/FK (مثل `Id`, `UserId`) تُشفَّر إلى `mc_xxxx`
+> حتى مع `PreserveRelationships(true)`. هذا يمنع المهاجم من الاستدلال على بنية الهوية
+> من أسماء الأعمدة. EF Core يعمل بشكل طبيعي لأنه يستخدم metadata النموذج.
 
 ---
 
@@ -300,10 +305,10 @@ public int ViewCount { get; set; }
 
 ```json
 {
-  "Id": 1,
-  "Name": "3Kf8Lm2Pq9Rt5Vw7Xy0Z...",  // مشفر
-  "Email": "MLKEM768:ABC123...DEF456:7Hj9Kl...",  // مشفر Hybrid
-  "Phone": "2Bn4Dp6Fr8Hs0Jt..."  // مشفر + searchable hash
+  "mc_a1b2c3": 1,                           // Id — الاسم مشفَّر، القيمة محفوظة للعلاقات
+  "mc_d4e5f6": "3Kf8Lm2Pq9Rt5Vw7Xy0Z...",  // Name — مشفر بالكامل
+  "mc_g7h8i9": "MLKEM768:ABC123...DEF456:7Hj9Kl...",  // Email — مشفر Hybrid
+  "mc_j0k1l2": "2Bn4Dp6Fr8Hs0Jt..."        // Phone — مشفر + searchable hash
 }
 ```
 

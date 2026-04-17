@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata.Conventions.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
@@ -67,7 +68,14 @@ public static class MatryoshkaExtensions
         var extension = new MatryoshkaDbContextOptionsExtension(options);
         ((IDbContextOptionsBuilderInfrastructure)optionsBuilder).AddOrUpdateExtension(extension);
 
-        // 2) تحذير: كشف تغيير المفتاح أثناء بدء التشغيل أو الهجرات
+        // 2) كتم تحذير PendingModelChangesWarning — ضروري لأن:
+        //    - كل مفتاح ينتج أسماء مشفرة مختلفة (جداول/أعمدة)
+        //    - EF Core يقارن النموذج الحالي بآخر هجرة فيرى "تغييرات معلّقة" (false positive)
+        //    - Matryoshka يدير هذا السيناريو عبر Key-Derived Database Naming
+        optionsBuilder.ConfigureWarnings(w =>
+            w.Ignore(RelationalEventId.PendingModelChangesWarning));
+
+        // 3) تحذير: كشف تغيير المفتاح أثناء بدء التشغيل أو الهجرات
         var derivedDbName = MatryoshkaKeyVault.DeriveDbName(masterKey);
         if (options.ShowMigrationWarnings)
         {
